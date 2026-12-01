@@ -32,8 +32,8 @@ app.use(express.json());
 
 const allowedOrigins = [
   'http://localhost:5173',
-  'http://localhost:3000',
-  'https://mistyrose-ape-611541.hostingersite.com', 'https://royalblue-magpie-742227.hostingersite.com', 'https://4f1q60cnrl.preview.c40.airoapp.ai', 'https://4f1q60cnrl.preview.c40.airoapp.ai/admin', 'https://cjbizac45e.preview.c37.airoapp.ai', 'https://cjbizac45e.preview.c37.airoapp.ai/admin', 'https://angelzapp.com', 'https://angelzapp.com/admin'
+  'http://localhost:3000', 'https://angelzapp.com', 'https://angelzapp.com/admin'
+  // 'https://mistyrose-ape-611541.hostingersite.com', 'https://royalblue-magpie-742227.hostingersite.com', 'https://4f1q60cnrl.preview.c40.airoapp.ai', 'https://4f1q60cnrl.preview.c40.airoapp.ai/admin', 'https://cjbizac45e.preview.c37.airoapp.ai', 'https://cjbizac45e.preview.c37.airoapp.ai/admin', 'https://angelzapp.com', 'https://angelzapp.com/admin'
 ];
 
 app.use(
