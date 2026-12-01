@@ -2,15 +2,15 @@ import axios from "axios";
 import { store } from "../store/store";
 import { logout, loading } from "../store/authSlice";
 
-const rawBaseUrl =
-  (import.meta.env.MODE === "production"
-    ? import.meta.env.VITE_API_URL_PRODUCTION
-    : import.meta.env.VITE_API_URL_LOCAL) ||
-  import.meta.env.VITE_API_URL ||
-  import.meta.env.VITE_API_URL_PRODUCTION ||
-  import.meta.env.VITE_API_URL_LOCAL ||
-  "https://4f1q60cnrl.preview.c40.airoapp.ai/api";
-// "https://papayawhip-wren-332567.hostingersite.com/api";
+const isProduction = import.meta.env.MODE === "production";
+
+const rawBaseUrl = isProduction
+  ? import.meta.env.VITE_API_URL ||
+    import.meta.env.VITE_API_URL_PRODUCTION ||
+    "/api"
+  : import.meta.env.VITE_API_URL_LOCAL ||
+    import.meta.env.VITE_API_URL ||
+    "http://localhost:5000/api";
 
 // Normalize base URL: strip any trailing slash or accidental trailing /api
 const cleanBaseUrl = rawBaseUrl.replace(/\/+$/, "").replace(/\/api$/, "");
