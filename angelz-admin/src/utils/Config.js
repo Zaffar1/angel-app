@@ -4,16 +4,30 @@ import { logout, loading } from "../store/authSlice";
 
 const isProduction = import.meta.env.MODE === "production";
 
+// In production, only honor relative paths so host-level preview env vars cannot hijack requests
+const resolveRelativePath = (value, fallback) => {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+      return trimmed;
+    }
+  }
+  return fallback;
+};
+
 const rawBaseUrl = isProduction
-  ? import.meta.env.VITE_API_URL ||
-    import.meta.env.VITE_API_URL_PRODUCTION ||
-    "/api"
+  ? resolveRelativePath(
+      import.meta.env.VITE_API_URL_PRODUCTION,
+      resolveRelativePath(import.meta.env.VITE_API_URL, "/api")
+    )
   : import.meta.env.VITE_API_URL_LOCAL ||
     import.meta.env.VITE_API_URL ||
     "http://localhost:5000/api";
 
 // Normalize base URL: strip any trailing slash or accidental trailing /api
 const cleanBaseUrl = rawBaseUrl.replace(/\/+$/, "").replace(/\/api$/, "");
+
+export const SERVER_URL = cleanBaseUrl;
 
 const API = axios.create({
   baseURL: `${cleanBaseUrl}/api`,

@@ -1,7 +1,7 @@
 const axios = require('axios');
 
 async function main() {
-  const apiBase = process.env.VITE_API_URL_PRODUCTION || 'https://papayawhip-wren-332567.hostingersite.com/api';
+  const apiBase = process.env.VITE_API_URL_PRODUCTION || 'http://localhost:5000/api';
   try {
     const res = await axios.get(`${apiBase}/volunteer/leaderboard`, {
       params: { page: 1, limit: 10 }

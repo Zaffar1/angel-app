@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, Link, useLocation } from "react-router-dom";
 import API from "../utils/Config";
+import { getImageUrl } from "../utils/getImageUrl";
 import Loader from "../component/Loader";
 import classNames from "classnames";
 import { getStatusClass, formatStatus } from "../utils/missionStatusUtils";
@@ -530,7 +531,7 @@ const VolunteerGroupDetail = () => {
           <div className="flex items-start gap-4">
             {currentGroup.image ? (
               <img
-                src={currentGroup.image}
+                src={getImageUrl(currentGroup.image)}
                 alt={currentGroup.name}
                 className="w-20 h-20 rounded-2xl object-cover border-2 border-gray-100 shadow-md shrink-0"
               />
@@ -853,7 +854,7 @@ const VolunteerGroupDetail = () => {
                             <div className="flex items-start gap-3">
                               {m.image ? (
                                 <img
-                                  src={m.image}
+                                  src={getImageUrl(m.image)}
                                   alt={m.name}
                                   className="w-11 h-11 rounded-full object-cover border border-gray-200 shrink-0"
                                 />

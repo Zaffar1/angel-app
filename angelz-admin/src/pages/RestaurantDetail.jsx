@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { fallback } from "../assets";
 import useFetch from "../hooks/useFetch";
+import { getImageUrl } from "../utils/getImageUrl";
 
 // Custom icon for the map marker
 const customIcon = new L.Icon({
@@ -82,7 +83,7 @@ const RestaurantDetail = () => {
         {/* Image and Information Section */}
         <div className="w-full">
           <img
-            src={profile_image || fallback}
+            src={getImageUrl(profile_image) || fallback}
             alt={name || "Restaurant"}
             className="w-full h-64 object-cover mb-4 rounded-lg"
           />

@@ -19,6 +19,7 @@ import Loader from "./Loader";
 import classNames from "classnames";
 import { getStatusClass, formatStatus } from "../utils/missionStatusUtils";
 import API from "../utils/Config";
+import { getImageUrl } from "../utils/getImageUrl";
 
 const VolunteerGroupTable = ({
   data = [],
@@ -592,7 +593,7 @@ const VolunteerGroupTable = ({
                       <div className="flex items-center gap-3 overflow-hidden">
                         {group.image ? (
                           <img
-                            src={group.image}
+                            src={getImageUrl(group.image)}
                             alt={group.name}
                             className="w-9 h-9 rounded-full object-cover border border-gray-200 shrink-0"
                           />
@@ -1069,7 +1070,7 @@ const VolunteerGroupTable = ({
                           <div className="flex items-start gap-3">
                             {m.image ? (
                               <img
-                                src={m.image}
+                                src={getImageUrl(m.image)}
                                 alt={m.name}
                                 className="w-11 h-11 rounded-full object-cover border border-gray-200 shrink-0"
                               />

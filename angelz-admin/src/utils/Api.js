@@ -1,4 +1,3 @@
-import axios from "axios";
 import API from "./Config";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL || "";
@@ -421,19 +420,11 @@ export const deleteMenu = async (id) => {
 
 /* Dashboard cards */
 export const getCardsData = async () => {
-  const token = localStorage.getItem("adminToken");
-
   try {
-    const response = await axios.get(`${BASE_URL}admin/dashboard`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
-    const data = response.data
-    return data;
+    const response = await API.get(`/admin/dashboard`);
+    return response.data;
   } catch (error) {
-    throw new Error("Error fetching cards data", error.message);
+    throw new Error(error?.message || "Error fetching cards data");
   }
 };
 
