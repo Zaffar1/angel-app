@@ -102,7 +102,7 @@ export default function EditVolunteerGroupForm() {
             <div className="">
                 <label className="block text-gray-700 text-sm font-medium mb-1">{t("edit.labels.baseLocation")}</label>
                 <MapComponent
-                    defaultLocation={{ lat: parseFloat(user?.lat) || 31.5204, lng: parseFloat(user?.lng) || 74.3587 }}
+                    defaultLocation={{ lat: parseFloat(user?.lat) || 40.730610, lng: parseFloat(user?.lng) || -73.935242 }}
                     address={user?.address}
                     onLocationSelect={handleLocationSelect}
                 />
