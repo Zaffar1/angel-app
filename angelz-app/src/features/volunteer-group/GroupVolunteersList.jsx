@@ -213,21 +213,22 @@ export default function GroupVolunteersList() {
               </div>
 
               {/* Modal Footer */}
-              <div className="p-6 bg-gray-50 border-t border-gray-100 flex justify-end gap-3 rounded-b-3xl">
+              <div className="p-6 bg-gray-50 border-t border-gray-100 flex flex-col-reverse sm:flex-row sm:justify-center items-stretch sm:items-center gap-3 rounded-b-3xl">
                 <button
                   type="button"
                   onClick={() => {
                     setShowInviteModal(false);
                     resetInviteForm();
                   }}
-                  className="px-5 py-2.5 border border-gray-200 rounded-full text-gray-600 hover:bg-gray-100 font-semibold cursor-pointer bg-white transition-colors text-sm shadow-sm"
+                  className="sm:min-w-[150px] px-6 py-2.5 border border-gray-200 rounded-full text-gray-600 hover:bg-gray-100 font-semibold cursor-pointer bg-white transition-colors text-sm shadow-sm flex items-center justify-center whitespace-nowrap"
                 >
                   {t("common.cancel")}
                 </button>
                 <ThemeButton
                   type="submit"
+                  fullWidth={false}
                   isLoading={inviteMutation.isPending}
-                  className="!rounded-full font-semibold shadow-sm text-sm !px-6"
+                  className="sm:min-w-[150px] !rounded-full font-semibold shadow-sm text-sm !px-6 !py-2.5 whitespace-nowrap"
                 >
                   {t("list.invite.send")}
                 </ThemeButton>
