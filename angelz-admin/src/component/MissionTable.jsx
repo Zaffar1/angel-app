@@ -1,7 +1,8 @@
 import React, { useMemo } from "react";
-import { FaRegEye } from "react-icons/fa";
+import { FaRegEye, FaTasks } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import Loader from "./Loader";
+import EmptyState from "./EmptyState";
 import classNames from "classnames";
 import { getStatusClass, formatStatus } from "../utils/missionStatusUtils";
 
@@ -81,9 +82,25 @@ const MissionTable = ({
         />
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto max-h-[90vh]">
-        <table className="min-w-full divide-y divide-gray-200 table-auto">
+      {/* Table / Empty State */}
+      {processedData.length === 0 ? (
+        <EmptyState
+          icon={FaTasks}
+          title="No Missions Found"
+          description={
+            search
+              ? "Try adjusting your search criteria to find matching missions."
+              : "There are currently no missions available in the system."
+          }
+          hasFilter={Boolean(search)}
+          onClearFilter={() => {
+            setSearch?.("");
+            onPageChange?.(1);
+          }}
+        />
+      ) : (
+        <div className="overflow-x-auto max-h-[90vh]">
+          <table className="min-w-full divide-y divide-gray-200 table-auto">
           <thead className="bg-gray-200">
             <tr>
               <th className="px-4 py-3 cursor-pointer" onClick={() => handleSort("name")}>
@@ -147,8 +164,9 @@ const MissionTable = ({
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+          </table>
+        </div>
+      )}
 
       {/* Pagination */}
       <div className="flex items-center justify-between p-4 border-t">

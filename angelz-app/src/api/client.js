@@ -1,6 +1,7 @@
 import axios from "axios";
 import { store } from "../app/store";
 import { clearCredentials } from "../features/auth/authSlice";
+import { queryClient } from "../app/queryClient";
 import { API_URL } from "../utils/envConfig";
 
 // Ensure baseURL ends with /api without duplicating if API_URL already has /api
@@ -11,9 +12,17 @@ const api = axios.create({
   withCredentials: true,
 });
 
+// Deduplicate concurrent identical GET requests per auth token
+const pendingGetRequests = new Map();
+const originalGet = api.get.bind(api);
+
+export function clearPendingGetRequests() {
+  pendingGetRequests.clear();
+}
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
-  if (token) {
+  if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
@@ -23,6 +32,8 @@ api.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401) {
+      clearPendingGetRequests();
+      queryClient.clear();
       localStorage.removeItem("token");
       store.dispatch(clearCredentials());
     }
@@ -30,12 +41,10 @@ api.interceptors.response.use(
   }
 );
 
-// Deduplicate concurrent identical GET requests
-const pendingGetRequests = new Map();
-const originalGet = api.get.bind(api);
-
 api.get = function (url, config = {}) {
-  const key = `${url}?${JSON.stringify(config.params || {})}`;
+  const explicitAuth = config?.headers?.Authorization;
+  const activeToken = explicitAuth || localStorage.getItem("token") || "anon";
+  const key = `${activeToken}:${url}?${JSON.stringify(config.params || {})}`;
   if (pendingGetRequests.has(key)) {
     return pendingGetRequests.get(key);
   }

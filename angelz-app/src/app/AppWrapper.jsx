@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { clearCredentials } from "../features/auth/authSlice";
+import { clearCredentials, setCredentials } from "../features/auth/authSlice";
+import { clearPendingGetRequests } from "../api/client";
+import { queryClient } from "./queryClient";
 import useUserProfile from "../hooks/useUserProfile";
 import Loader from "../components/Loader";
 import LanguageSwitcher from "../components/LanguageSwitcher";
@@ -22,13 +24,19 @@ export default function AppWrapper({ allowedRoles = [], children }) {
 
   useEffect(() => {
     const handleStorage = (e) => {
-      if (e.key === "token" && !e.newValue) {
-        dispatch(clearCredentials());
+      if (e.key === "token") {
+        clearPendingGetRequests();
+        queryClient.clear();
+        if (!e.newValue) {
+          dispatch(clearCredentials());
+        } else if (e.newValue !== token) {
+          dispatch(setCredentials({ token: e.newValue, user: null }));
+        }
       }
     };
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
-  }, [dispatch]);
+  }, [dispatch, token]);
 
   if (token && !user && isFetching) return <Loader />;
 

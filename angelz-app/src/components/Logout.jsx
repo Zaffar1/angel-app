@@ -2,6 +2,8 @@ import { useDispatch } from "react-redux";
 import useLocale from "../hooks/useLocale";
 import { showSuccess } from "../utils/toast";
 import { clearCredentials } from "../features/auth/authSlice";
+import { clearPendingGetRequests } from "../api/client";
+import { queryClient } from "../app/queryClient";
 
 import { FaSignOutAlt, FaChevronRight } from "react-icons/fa";
 
@@ -9,6 +11,8 @@ export default function Logout({ className = "" }) {
     const { t } = useLocale();
     const dispatch = useDispatch();
     const handleLogout = () => {
+        clearPendingGetRequests();
+        queryClient.clear();
         dispatch(clearCredentials());
         showSuccess(t("common:toast.loggedOut"));
     };

@@ -28,6 +28,20 @@ export const loginUser = createAsyncThunk(
   }
 );
 
+function clearAdminSessionCaches() {
+  try {
+    sessionStorage.removeItem("admin_orgs_cache");
+    sessionStorage.removeItem("admin_volunteers_cache");
+    Object.keys(sessionStorage).forEach((key) => {
+      if (key.startsWith("cached_org_") || key.startsWith("cached_volunteer_")) {
+        sessionStorage.removeItem(key);
+      }
+    });
+  } catch (e) {
+    // ignore sessionStorage errors
+  }
+}
+
 const authSlice = createSlice({
   name: "auth",
   initialState,
@@ -42,6 +56,7 @@ const authSlice = createSlice({
       state.loading = false;
       state.error = null;
       localStorage.removeItem("adminToken");
+      clearAdminSessionCaches();
     },
     loading: (state, action) => {
       state.loading = action.payload;
@@ -54,6 +69,7 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(loginUser.fulfilled, (state, action) => {
+        clearAdminSessionCaches();
         state.status = true;
         state.userData = action.payload;
         state.loading = false;

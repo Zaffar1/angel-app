@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
-import { FaRegEye } from "react-icons/fa";
+import { FaRegEye, FaBuilding } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import Loader from "./Loader";
+import EmptyState from "./EmptyState";
 import classNames from "classnames";
 
 const UserTable = ({
@@ -89,10 +90,26 @@ const UserTable = ({
         />
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <div className="max-h-[90vh] overflow-y-auto">
-          <table className="min-w-full divide-y divide-gray-200 table-auto">
+      {/* Table / Empty State */}
+      {processedData.length === 0 ? (
+        <EmptyState
+          icon={FaBuilding}
+          title="No Organizations Found"
+          description={
+            search
+              ? "Try adjusting your search criteria to find matching organizations."
+              : "There are currently no organizations registered in the system."
+          }
+          hasFilter={Boolean(search)}
+          onClearFilter={() => {
+            setSearch?.("");
+            onPageChange?.(1);
+          }}
+        />
+      ) : (
+        <div className="overflow-x-auto">
+          <div className="max-h-[90vh] overflow-y-auto">
+            <table className="min-w-full divide-y divide-gray-200 table-auto">
             
             {/* Header */}
             <thead className="bg-gray-200">
@@ -172,9 +189,10 @@ const UserTable = ({
               ))}
             </tbody>
 
-          </table>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Pagination Footer */}
       <div className="flex items-center justify-between p-4 border-t">

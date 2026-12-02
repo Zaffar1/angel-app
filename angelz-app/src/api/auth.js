@@ -1,10 +1,33 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import api from './client';
+import api, { clearPendingGetRequests } from './client';
+import { queryClient } from '../app/queryClient';
 import { showSuccess, showError } from '../utils/toast';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import i18n from '../i18n';
 import { clearCredentials, setCredentials } from '../features/auth/authSlice';
+
+/**
+ * Reset any previous user's cached state before activating the newly authenticated session.
+ */
+function activateAuthSession(dispatch, data) {
+    const token = data?.token || null;
+    const user = data?.user || null;
+
+    clearPendingGetRequests();
+    queryClient.clear();
+
+    if (token) {
+        localStorage.setItem('token', token);
+        if (user) {
+            queryClient.setQueryData(['userProfile', token], user);
+        }
+        dispatch(setCredentials({ token, user }));
+    } else {
+        localStorage.removeItem('token');
+        dispatch(clearCredentials());
+    }
+}
 
 export function useLogin(options = {}) {
     const dispatch = useDispatch();
@@ -12,16 +35,12 @@ export function useLogin(options = {}) {
     return useMutation({
         mutationFn: async (payload) => {
             const { data } = await api.post('/users/login', payload);
-            if (data.token) {
-                localStorage.setItem('token', data.token);
-            }
             return data;
         },
         onSuccess: (data) => {
+            activateAuthSession(dispatch, data);
             showSuccess(data?.message || i18n.t('auth:toast.loginSuccess'));
             options?.onSuccess?.(data);
-            dispatch(setCredentials(data));
-
         },
         onError: (err) => {
             const msg = err.response?.data?.message || i18n.t('auth:toast.loginFailed');
@@ -40,9 +59,7 @@ export function useRegister(options = {}) {
             return data;
         },
         onSuccess: (data) => {
-            if (data?.token) {
-                dispatch(setCredentials({ token: data.token, user: data?.user }));
-            }
+            activateAuthSession(dispatch, data);
             showSuccess(data?.message || i18n.t('auth:toast.registerSuccess'));
             options?.onSuccess?.(data);
         },
@@ -56,28 +73,33 @@ export function useRegister(options = {}) {
 
 export function useUserProfile(enabled = true, options = {}) {
     const dispatch = useDispatch();
+    const token = useSelector((s) => s.auth.token);
+
     const query = useQuery({
-        queryKey: ["userProfile"],
+        queryKey: ["userProfile", token || null],
         queryFn: async () => {
-            const { data } = await api.get("/users/user-profile");
+            const { data } = await api.get("/users/user-profile", {
+                headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+            });
             return data?.userDetails || data;
         },
-        enabled,
+        enabled: Boolean(enabled && token),
         retry: false,
-        staleTime: 5 * 60 * 1000,
+        staleTime: 0,
+        refetchOnMount: "always",
         ...options,
     });
 
     useEffect(() => {
-        if (query.data) {
+        if (query.data && token && localStorage.getItem("token") === token) {
             dispatch(
                 setCredentials({
-                    token: localStorage.getItem("token"),
+                    token,
                     user: query.data,
                 })
             );
         }
-    }, [query.data, dispatch]);
+    }, [query.data, token, dispatch]);
 
     return query;
 }

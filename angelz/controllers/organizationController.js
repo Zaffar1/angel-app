@@ -36,7 +36,7 @@ exports.createOrganizationController = async (req, res) => {
 
 exports.getMyOrganization = async (req, res) => {
     try {
-        const data = await organizationService.getOrganizationsWithMedia(req.user._id);
+        const data = await organizationService.getOrganizationsWithMedia(req.user.id || req.user._id);
 
         if (!data) {
             return res.status(404).json({ message: "No organizations found for this user" });

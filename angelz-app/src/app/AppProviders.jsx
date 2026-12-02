@@ -1,23 +1,16 @@
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { store, persistor } from "./store";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
 import { useOnlineStatus } from "../hooks/useNetworkStatus";
 import { InternetStatus } from "../components/InternetStatus";
 import { useEffect, useRef } from "react";
 import useLocale from "../hooks/useLocale";
 import { isRTL } from "../i18n";
+import { queryClient } from "./queryClient";
 
-export const queryClient = new QueryClient({
-    defaultOptions: {
-        queries: {
-            refetchOnWindowFocus: false,
-            staleTime: 30 * 1000,
-            retry: 1,
-        },
-    },
-});
+export { queryClient };
 
 export function AppProviders({ children }) {
     const { i18n } = useLocale(); // re-render on language change

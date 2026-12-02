@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
-import { FaRegEye } from "react-icons/fa";
+import { FaRegEye, FaUserFriends } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import Loader from "./Loader";
+import EmptyState from "./EmptyState";
 import classNames from "classnames";
 
 const VolunteerTable = ({
@@ -86,10 +87,26 @@ const VolunteerTable = ({
         />
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <div className="max-h-[90vh] overflow-y-auto">
-          <table className="min-w-full divide-y divide-gray-200 table-auto">
+      {/* Table / Empty State */}
+      {processedData.length === 0 ? (
+        <EmptyState
+          icon={FaUserFriends}
+          title="No Volunteers Found"
+          description={
+            search
+              ? "Try adjusting your search criteria to find matching volunteers."
+              : "There are currently no volunteers registered in the system."
+          }
+          hasFilter={Boolean(search)}
+          onClearFilter={() => {
+            setSearch?.("");
+            onPageChange?.(1);
+          }}
+        />
+      ) : (
+        <div className="overflow-x-auto">
+          <div className="max-h-[90vh] overflow-y-auto">
+            <table className="min-w-full divide-y divide-gray-200 table-auto">
             <thead className="bg-gray-200">
               <tr>
                 <th
@@ -162,9 +179,10 @@ const VolunteerTable = ({
               ))}
             </tbody>
 
-          </table>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Pagination */}
       <div className="flex items-center justify-between p-4 border-t">

@@ -15,7 +15,7 @@ exports.auth = (req,res,next) => {
         if (error.name === 'TokenExpiredError') {
             return res.status(401).json({ message: 'Token expired. Please log in again.' });
         } else {
-            return res.status(400).json({ message: 'Invalid token' });
+            return res.status(401).json({ message: 'Invalid token' });
         }
     }
 }

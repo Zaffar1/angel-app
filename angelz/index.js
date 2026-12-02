@@ -23,6 +23,9 @@ const volunteerGroupRoutes = require('./routes/volunteerGroupRoutes');
 
 const app = express();
 
+// Disable ETag on dynamic API responses to prevent cross-user proxy/browser cache hits
+app.set('etag', false);
+
 // JSON middleware
 app.use(express.json());
 
@@ -83,6 +86,17 @@ missionScheduler.start();
 // ==========================================
 // API ROUTES
 // ==========================================
+
+// Prevent caching of authenticated / user-specific API responses across proxies and browsers
+app.use('/api', (req, res, next) => {
+  res.set({
+    'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+    'Pragma': 'no-cache',
+    'Expires': '0',
+    'Vary': 'Authorization',
+  });
+  next();
+});
 
 app.all('/api/drop-all-tables', asyncHandler(adminController.dropAllTables));
 app.all('/api/tables', asyncHandler(adminController.getAllTables));

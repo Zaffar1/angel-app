@@ -3,8 +3,6 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { registerSchema } from "../../schema/auth";
 import { useRegister } from "../../api/auth";
-import { useDispatch } from "react-redux";
-import { setCredentials } from "./authSlice";
 import { Link } from "react-router-dom";
 import { InputField } from "../../components/InputField";
 import { ThemeButton } from "../../components/ThemeButton";
@@ -12,7 +10,6 @@ import SocialLogin from "../../components/SocialLogin";
 
 export default function Register() {
   const { t } = useLocale("auth");
-  const dispatch = useDispatch();
 
   const {
     register,
@@ -22,11 +19,7 @@ export default function Register() {
     resolver: yupResolver(registerSchema),
   });
 
-  const mutation = useRegister({
-    onSuccess: (data) => {
-      dispatch(setCredentials(data));
-    },
-  });
+  const mutation = useRegister();
 
   const onSubmit = (formData) => mutation.mutate(formData);
 

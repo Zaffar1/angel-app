@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaPlus, FaEdit, FaTrash } from "react-icons/fa";
+import { FaPlus, FaEdit, FaTrash, FaAward } from "react-icons/fa";
 import Loader from "./Loader";
+import EmptyState from "./EmptyState";
 import classNames from "classnames";
 import { deleteItem } from "../utils/Api";
 
@@ -132,10 +133,26 @@ const BadgeTable = ({
         </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <div className="max-h-[90vh] overflow-y-auto">
-          <table className="min-w-full divide-y divide-gray-200 table-auto">
+      {/* Table / Empty State */}
+      {processedData.length === 0 ? (
+        <EmptyState
+          icon={FaAward}
+          title="No Badges Found"
+          description={
+            search
+              ? "Try adjusting your search criteria to find matching badges."
+              : "There are currently no badges configured in the system."
+          }
+          hasFilter={Boolean(search)}
+          onClearFilter={() => {
+            setSearch?.("");
+            onPageChange?.(1);
+          }}
+        />
+      ) : (
+        <div className="overflow-x-auto">
+          <div className="max-h-[90vh] overflow-y-auto">
+            <table className="min-w-full divide-y divide-gray-200 table-auto">
             <thead className="bg-gray-200">
               <tr>
                 <th
@@ -169,69 +186,62 @@ const BadgeTable = ({
             </thead>
 
             <tbody className="bg-white divide-y divide-gray-200">
-              {processedData.length ? (
-                processedData.map((badge, index) => (
-                  <tr
-                    key={badge.id}
-                    className={classNames({ "bg-gray-50": index % 2 === 0 })}
-                  >
-                    <td className="px-4 py-3 text-base text-gray-700">
-                      {badge.title}
-                    </td>
-                    <td className="px-4 py-3 text-base text-gray-700">
-                      {badge.min_points} – {badge.max_points}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={classNames(
-                          "px-2 py-1 rounded text-white text-sm uppercase",
-                          {
-                            "bg-green-600": badge.status === "active",
-                            "bg-red-600": badge.status === "inactive",
-                          }
-                        )}
+              {processedData.map((badge, index) => (
+                <tr
+                  key={badge.id}
+                  className={classNames({ "bg-gray-50": index % 2 === 0 })}
+                >
+                  <td className="px-4 py-3 text-base text-gray-700">
+                    {badge.title}
+                  </td>
+                  <td className="px-4 py-3 text-base text-gray-700">
+                    {badge.min_points} – {badge.max_points}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={classNames(
+                        "px-2 py-1 rounded text-white text-sm uppercase",
+                        {
+                          "bg-green-600": badge.status === "active",
+                          "bg-red-600": badge.status === "inactive",
+                        }
+                      )}
+                    >
+                      {badge.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-gray-700">
+                    {badge.description || "-"}
+                  </td>
+                  <td className="px-4 py-3 text-gray-700">
+                    {new Date(badge.created_at).toLocaleDateString()}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => navigate(`/badges/edit/${badge.id}`)}
+                        className="text-blue-600 hover:scale-110 transition"
+                        title="Edit"
                       >
-                        {badge.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-gray-700">
-                      {badge.description || "-"}
-                    </td>
-                    <td className="px-4 py-3 text-gray-700">
-                      {new Date(badge.created_at).toLocaleDateString()}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <button
-                          onClick={() => navigate(`/badges/edit/${badge.id}`)}
-                          className="text-blue-600 hover:scale-110 transition"
-                          title="Edit"
-                        >
-                          <FaEdit size={16} />
-                        </button>
+                        <FaEdit size={16} />
+                      </button>
 
-                        <button
-                          onClick={() => handleDelete(badge.id)}
-                          className="text-red-600 hover:scale-110 transition"
-                          title="Delete"
-                        >
-                          <FaTrash size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="6" className="p-4 text-center">
-                    No badges found
+                      <button
+                        onClick={() => handleDelete(badge.id)}
+                        className="text-red-600 hover:scale-110 transition"
+                        title="Delete"
+                      >
+                        <FaTrash size={16} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
-              )}
+              ))}
             </tbody>
-          </table>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Pagination */}
       <div className="flex items-center justify-between p-4 border-t">

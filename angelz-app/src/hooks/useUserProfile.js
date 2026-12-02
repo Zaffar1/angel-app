@@ -3,9 +3,10 @@ import { useUserProfile as userProfileAuth } from "../api/auth";
 
 export default function useUserProfile() {
     const { token, user: storedUser } = useSelector((s) => s.auth);
-    const query = userProfileAuth(Boolean(token));    
+    const query = userProfileAuth(Boolean(token));
+    const user = token ? (query?.data?.userDetails || query?.data || storedUser || null) : null;
     return {
-        user: query?.data?.userDetails || query?.data || storedUser || null,
+        user,
         token,
         isLoading: query.isLoading,
         isFetching: query.isFetching,
