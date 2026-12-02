@@ -55,17 +55,6 @@ const Login = () => {
         <div className="flex justify-center mb-6">
           <img src={Logo} alt="logo" className="w-44" />
         </div>
-        <div className="text-start">
-          <span className="font-semibold">For demo</span>
-          <span className="w-full flex items-center justify-start">
-            <p className="m-0 text-sm">
-              <b>Email:</b> alex@gmail.com
-            </p>
-            <p className="ml-2 mb-0 text-sm">
-              <b>Password:</b> Test@123
-            </p>
-          </span>
-        </div>
         <p className="text-red-500 text-sm my-2">{error}</p>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
