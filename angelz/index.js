@@ -97,6 +97,14 @@ app.use('/api/volunteer', volunteerRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/volunteer-groups', volunteerGroupRoutes);
 
+// Return JSON 404 for unmatched /api/* routes instead of serving SPA index.html
+app.use('/api', (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: 'API route not found'
+  });
+});
+
 // ==========================================
 // UPLOADS
 // ==========================================

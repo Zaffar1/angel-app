@@ -122,7 +122,7 @@ export default function NotificationOrganization({ onClose }) {
         ))}
       </div>
 
-      <div className="max-h-[340px] overflow-y-auto space-y-3 pe-1">
+      <div className="max-h-[360px] overflow-y-auto space-y-2 pe-1">
         {isLoading ? (
           <p className="text-center text-sm text-gray-500 py-4">{t("loading")}</p>
         ) : !filtered.length ? (
@@ -132,31 +132,39 @@ export default function NotificationOrganization({ onClose }) {
             const done = handled.includes(n.id);
             const busy = (a) => loading.id === n.id && loading.action === a;
             const { date, time } = formatDateTime(n.created_at);
+            const isUnread = n.status === "unread";
 
             return (
               <div
                 key={n.id}
-                className={`relative flex justify-between items-center gap-3 p-3.5 rounded-xl transition-all duration-200 border ${n.status === "unread"
-                    ? "bg-blue-50/30 border-blue-100/50 hover:bg-blue-50/50"
-                    : "bg-white border-gray-100/70 hover:bg-gray-50/50"
-                  } ${done ? "opacity-40" : "shadow-sm hover:shadow"}`}
+                className={`group flex justify-between items-start gap-3 p-3.5 rounded-xl transition-colors duration-150 border ${isUnread
+                    ? "bg-blue-50/50 border-blue-100 hover:bg-blue-50/90 hover:border-blue-200"
+                    : "bg-white border-gray-100 hover:bg-gray-50 hover:border-gray-200"
+                  } ${done ? "opacity-45" : ""}`}
               >
                 <div
-                  className="peer flex-1 min-w-0 pe-2 cursor-pointer"
+                  className="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer"
                   onClick={() => handleNotificationClick(n)}
                 >
-                  {/* Default truncated text */}
-                  <p className={`text-sm font-semibold text-gray-800 cursor-pointer hover:text-blue-600 transition-colors ${expandedId === n.id ? "whitespace-normal" : "truncate"}`}>
-                    {n.message}
-                  </p>
-                  <p className="text-[11px] text-gray-400 mt-1 font-medium flex items-center gap-1.5">
-                    <span className="capitalize">{date}</span>
-                    <span className="w-1 h-1 rounded-full bg-gray-300"></span>
-                    <span>{time}</span>
-                  </p>
+                  {isUnread && (
+                    <span className="w-2 h-2 rounded-full bg-blue-600 mt-1.5 shrink-0" />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p
+                      className={`text-[13px] leading-snug text-gray-800 group-hover:text-gray-950 transition-colors break-words ${isUnread ? "font-semibold" : "font-medium"
+                        } ${expandedId === n.id ? "" : "line-clamp-3"}`}
+                    >
+                      {n.message}
+                    </p>
+                    <p className="text-[11px] text-gray-400 mt-1.5 font-medium flex items-center gap-1.5">
+                      <span className="capitalize">{date}</span>
+                      <span className="w-1 h-1 rounded-full bg-gray-300"></span>
+                      <span>{time}</span>
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex gap-2 items-center shrink-0 peer-hover:opacity-0 peer-hover:pointer-events-none transition-opacity duration-150">
+                <div className="flex gap-2 items-center shrink-0 self-center">
                   {!done ? (
                     <>
                       {n.type === "group_assigned_volunteer" ? (
@@ -253,20 +261,6 @@ export default function NotificationOrganization({ onClose }) {
                     </span>
                   )}
                 </div>
-
-                {/* Full text overlay in the exact same place on peer hover */}
-                {expandedId !== n.id && (
-                  <div className="absolute start-0 top-0 w-full min-h-full bg-white border border-gray-200 shadow-xl rounded-xl p-3.5 hidden md:peer-hover:block whitespace-normal break-words z-30 animate-fadeIn pointer-events-none">
-                    <p className="text-sm font-semibold text-gray-900 leading-relaxed">
-                      {n.message}
-                    </p>
-                    <p className="text-[11px] text-gray-400 mt-1 font-medium flex items-center gap-1.5">
-                      <span className="capitalize">{date}</span>
-                      <span className="w-1 h-1 rounded-full bg-gray-300"></span>
-                      <span>{time}</span>
-                    </p>
-                  </div>
-                )}
               </div>
             );
           })

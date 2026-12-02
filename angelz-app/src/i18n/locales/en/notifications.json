@@ -1,7 +1,7 @@
 {
   "title": {
-    "organization": "Organization Notifications",
-    "volunteer": "Volunteer Notifications"
+    "organization": "Notifications",
+    "volunteer": "Notifications"
   },
   "tabs": {
     "all": "All",

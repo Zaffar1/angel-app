@@ -111,10 +111,8 @@ const VolunteerDetail = () => {
           }));
         }
       } catch (e) {
-        // String not JSON
-        if (raw.trim().length > 0) {
-          return [{ day: raw, from: "—", to: "—" }];
-        }
+        // String not JSON (e.g. HTML fallback or invalid string)
+        return [];
       }
     }
     if (typeof raw === "object" && raw !== null) {
@@ -271,55 +269,13 @@ const VolunteerDetail = () => {
           resolvedVol.schedule;
 
         const parsedTiming = parseTimingData(rawTiming);
-        if (parsedTiming.length > 0) {
-          setAvailabilityTiming(parsedTiming);
-        }
+        setAvailabilityTiming(parsedTiming);
       } else {
         setError("Volunteer not found");
       }
       setLoading(false);
 
-      // 2. Fetch Extra Availability if needed
-      try {
-        const rawTiming =
-          resolvedVol?.available_timing ||
-          resolvedVol?.available_timings ||
-          resolvedVol?.availability ||
-          resolvedVol?.timings;
-
-        if (!rawTiming || (Array.isArray(rawTiming) && rawTiming.length === 0)) {
-          // Try availability endpoints
-          const timingEndpoints = [
-            `/admin/volunteer/${id}/timing`,
-            `/admin/volunteer/${id}/availability`,
-            `/volunteer/${id}/availability`,
-            `/volunteer/${id}/timing`,
-          ];
-
-          for (const ep of timingEndpoints) {
-            try {
-              const tRes = await API.get(ep);
-              const dataTiming =
-                tRes?.data?.timing ||
-                tRes?.data?.available_timing ||
-                tRes?.data?.availability ||
-                tRes?.data?.data ||
-                tRes?.data;
-              const parsed = parseTimingData(dataTiming);
-              if (parsed.length > 0 && isMounted) {
-                setAvailabilityTiming(parsed);
-                break;
-              }
-            } catch (te) {
-              // try next
-            }
-          }
-        }
-      } catch (tErr) {
-        console.warn("Could not fetch extra availability:", tErr);
-      }
-
-      // 3. Set Specific Missions for this Volunteer from the API response
+      // 2. Set Specific Missions for this Volunteer from the API response
       try {
         let assigned = [];
         let pending = [];
