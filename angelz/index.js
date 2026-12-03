@@ -135,22 +135,23 @@ app.use(
   express.static(path.join(__dirname, 'uploads'))
 );
 
+app.use('/uploads', (req, res) => {
+  res.status(404).end();
+});
+
 
 
 // ==========================================
-// FRONTEND WEBSITE & ADMIN
+// LANDING SITE, WEBAPP & ADMIN
 // ==========================================
 
+const siteDir = path.join(__dirname, '../site');
 const frontendDist = path.join(__dirname, '../angelz-app/dist');
 const adminDist = path.join(__dirname, '../angelz-admin/dist');
 
-// Admin static files
+// Admin static files & React Router (/admin)
 app.use('/admin', express.static(adminDist));
 
-// Main website static files
-app.use(express.static(frontendDist));
-
-// Admin React Router
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(adminDist, 'index.html'));
 });
@@ -159,9 +160,22 @@ app.get('/admin/{*splat}', (req, res) => {
   res.sendFile(path.join(adminDist, 'index.html'));
 });
 
-// Main website React Router
-app.get('/{*splat}', (req, res) => {
+// Web app static files & React Router (/webapp)
+app.use('/webapp', express.static(frontendDist));
+
+app.get('/webapp', (req, res) => {
   res.sendFile(path.join(frontendDist, 'index.html'));
+});
+
+app.get('/webapp/{*splat}', (req, res) => {
+  res.sendFile(path.join(frontendDist, 'index.html'));
+});
+
+// Root landing HTML site (/)
+app.use(express.static(siteDir));
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(siteDir, 'index.html'));
 });
 
 

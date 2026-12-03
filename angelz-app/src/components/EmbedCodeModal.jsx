@@ -1,6 +1,7 @@
 import useLocale from "../hooks/useLocale";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FaCode, FaCopy, FaCheck, FaTimes, FaExternalLinkAlt } from 'react-icons/fa';
+import { BASE_URL } from "../utils/envConfig";
 
 export default function EmbedCodeModal({ open, onClose }) {
     const { t } = useLocale('feed');
@@ -8,7 +9,8 @@ export default function EmbedCodeModal({ open, onClose }) {
     const copyTimeoutRef = useRef(null);
 
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const embedUrl = `${origin}/leaderboard/embed`;
+    const basePrefix = BASE_URL === '/' ? '' : BASE_URL.replace(/\/+$/, '');
+    const embedUrl = `${origin}${basePrefix}/leaderboard/embed`;
     const iframeSnippet = `<iframe
   src="${embedUrl}"
   width="100%"

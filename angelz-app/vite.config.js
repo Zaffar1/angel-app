@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
 
     base: mode === "production"
-      ? "/"
+      ? "/webapp/"
       : (env.VITE_BASE_URL_LOCAL || "/"),
 
     server: {
