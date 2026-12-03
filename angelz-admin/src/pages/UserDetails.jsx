@@ -57,12 +57,12 @@ const UserDetails = () => {
   const initialCached = getCachedOrg();
   const stateOrg =
     location.state?.org &&
-    String(
-      location.state.org._id ||
-      location.state.org.id ||
-      location.state.org.organization_id ||
-      location.state.org.user_id
-    ) === String(id)
+      String(
+        location.state.org._id ||
+        location.state.org.id ||
+        location.state.org.organization_id ||
+        location.state.org.user_id
+      ) === String(id)
       ? location.state.org
       : initialCached;
 
@@ -77,7 +77,7 @@ const UserDetails = () => {
     if (user && id) {
       try {
         sessionStorage.setItem(`cached_org_${id}`, JSON.stringify(user));
-      } catch (e) {}
+      } catch (e) { }
     }
   }, [user, id]);
 
@@ -286,7 +286,7 @@ const UserDetails = () => {
         setUser(resolvedOrg);
         try {
           sessionStorage.setItem(`cached_org_${id}`, JSON.stringify(resolvedOrg));
-        } catch (e) {}
+        } catch (e) { }
         // Use ONLY the specific missions belonging to this organization returned by the API
         setMissions(Array.isArray(resolvedOrg.missions) ? resolvedOrg.missions : []);
       } else if (!active) {
@@ -674,3 +674,4 @@ const UserDetails = () => {
 };
 
 export default UserDetails;
+// Testing code
