@@ -1,44 +1,10 @@
-const nodemailer = require("nodemailer");
+const { sendMailWithFallback, verifySmtpOnStartup } = require("../utils/mailerFallback");
 
 // ============================================================
-// SMTP CONFIGURATION
+// VERIFY SMTP CONNECTION (NON-FATAL IF HOST BLOCKS SMTP PORTS)
 // ============================================================
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: Number(process.env.SMTP_PORT) || 465,
-  secure: true, // Port 465 uses SSL/TLS
-
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-
-  // Helpful for diagnosing SMTP connection problems
-  connectionTimeout: 15000,
-  greetingTimeout: 15000,
-  socketTimeout: 30000,
-});
-
-// ============================================================
-// VERIFY SMTP CONNECTION
-// ============================================================
-
-transporter.verify((error, success) => {
-  if (error) {
-    console.error("========================================");
-    console.error("❌ SMTP CONNECTION ERROR");
-    console.error("========================================");
-    console.error(error);
-  } else {
-    console.log("========================================");
-    console.log("✅ SMTP SERVER READY");
-    console.log("========================================");
-    console.log("SMTP Host:", process.env.SMTP_HOST);
-    console.log("SMTP Port:", process.env.SMTP_PORT);
-    console.log("SMTP User:", process.env.SMTP_USER);
-  }
-});
+verifySmtpOnStartup();
 
 // ============================================================
 // SEND VOLUNTEER INVITATION EMAIL
@@ -343,24 +309,22 @@ exports.sendInvitationEmail = async (
     console.log("========================================");
     console.log("📧 SENDING INVITATION EMAIL");
     console.log("========================================");
-    console.log("From:", process.env.SMTP_USER);
     console.log("To:", email);
-    console.log("SMTP Host:", process.env.SMTP_HOST);
-    console.log("SMTP Port:", process.env.SMTP_PORT);
 
-    const info = await transporter.sendMail(mailOptions);
+    const { provider, info } = await sendMailWithFallback({
+      to: mailOptions.to,
+      subject: mailOptions.subject,
+      html: mailOptions.html,
+    });
 
     // ========================================================
     // SUCCESS
     // ========================================================
 
     console.log("========================================");
-    console.log("✅ EMAIL SENT SUCCESSFULLY");
+    console.log(`✅ EMAIL SENT SUCCESSFULLY (${provider})`);
     console.log("========================================");
-    console.log("Message ID:", info.messageId);
-    console.log("Response:", info.response);
-    console.log("Accepted:", info.accepted);
-    console.log("Rejected:", info.rejected);
+    console.log("Response:", info);
 
     return info;
 
