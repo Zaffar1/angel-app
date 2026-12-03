@@ -5,6 +5,7 @@ import Loader from "./Loader";
 import EmptyState from "./EmptyState";
 import classNames from "classnames";
 import { deleteItem } from "../utils/Api";
+import { formatDate } from "../utils/dateUtils";
 
 const BadgeTable = ({
   data = [],
@@ -214,7 +215,7 @@ const BadgeTable = ({
                     {badge.description || "-"}
                   </td>
                   <td className="px-4 py-3 text-gray-700">
-                    {new Date(badge.created_at).toLocaleDateString()}
+                    {formatDate(badge.created_at, "-")}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">

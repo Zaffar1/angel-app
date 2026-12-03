@@ -5,10 +5,16 @@ const notificationModel = require("../models/notificationModel");
 const { notifyUser } = require("../services/socket");
 const connectDB = require('../config/db');
 const userPostService = require('../services/userPostService');
+const { resolveTimeZone } = require('../utils/datetime');
 
 exports.createMission = async (req, res) => {
   try {
-    const result = await missionService.createMission(req.body, req.files,req.user.organization_id);
+    const timezone = resolveTimeZone(req.body?.timezone, req.userTimezone);
+    const result = await missionService.createMission(
+      { ...req.body, timezone },
+      req.files,
+      req.user.organization_id
+    );
     res.status(201).json({
       message: "Mission created successfully",
       // ...result,
@@ -259,7 +265,7 @@ exports.startMission = async (req, res) => {
       volunteer_id = req.user.id;
     }
 
-    const result = await missionService.startMission(mission_id, volunteer_id);
+    const result = await missionService.startMission(mission_id, volunteer_id, req.userTimezone);
 
     res.json({
       message: result.message,
@@ -285,7 +291,7 @@ exports.startMission = async (req, res) => {
 //   try {
 //     const { mission_id, volunteer_id } = req.body;
 
-//     const result = await missionService.startMission(mission_id, volunteer_id);
+//     const result = await missionService.startMission(mission_id, volunteer_id, req.userTimezone);
 
 //     res.json({
 //       message: result.message,
@@ -480,10 +486,11 @@ exports.updateMission = async (req, res) => {
   try {
     const missionId = req.params.id;
     const organizationId = req.user.organization_id;
+    const timezone = resolveTimeZone(req.body?.timezone, req.userTimezone);
 
     const updated = await missionService.updateMission(
       missionId,
-      { ...req.body, organization_id: organizationId },
+      { ...req.body, timezone, organization_id: organizationId },
       req.files
     );
 
@@ -739,7 +746,14 @@ exports.deleteComment = asyncHandler(async (req, res) => {
 exports.addCheckIn = async (req, res) => {
   try {
     const { missionId, volunteerId, checkInTime, checkOutTime, pointsEarned } = req.body;
-    const result = await missionService.addCheckIn(missionId, volunteerId, checkInTime, checkOutTime, pointsEarned);
+    const result = await missionService.addCheckIn(
+      missionId,
+      volunteerId,
+      checkInTime,
+      checkOutTime,
+      pointsEarned,
+      req.userTimezone
+    );
 
     res.status(201).json({
       success: true,
@@ -755,7 +769,7 @@ exports.addCheckIn = async (req, res) => {
 exports.updateCheckOut = async (req, res) => {
   try {
     const { checkInId, checkOutTime, pointsEarned } = req.body;
-    await missionService.updateCheckOut(checkInId, checkOutTime, pointsEarned);
+    await missionService.updateCheckOut(checkInId, checkOutTime, pointsEarned, req.userTimezone);
 
     res.status(200).json({
       success: true,

@@ -1,6 +1,7 @@
 import axios from "axios";
 import { store } from "../store/store";
 import { logout, loading } from "../store/authSlice";
+import { getUserTimeZone } from "./dateUtils";
 
 const isProduction = import.meta.env.MODE === "production";
 
@@ -39,6 +40,7 @@ API.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    config.headers["X-Timezone"] = getUserTimeZone();
     store.dispatch(loading(true));
     return config;
   },

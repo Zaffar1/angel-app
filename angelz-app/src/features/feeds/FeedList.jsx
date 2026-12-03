@@ -7,6 +7,7 @@ import FeedCardComponent from "../../components/FeedCardComponent";
 import PostCard from "../../components/PostCard";
 import { InfiniteScroll } from "../../components/InfiniteScroll";
 import { PAGE_LIMIT } from "../../constant/PAGE_LIMIT";
+import { parseDate } from "../../utils/dateUtils";
 
 export default function FeedList() {
     const { t } = useLocale("feed");
@@ -31,8 +32,8 @@ export default function FeedList() {
         ...feeds.map(f => ({ ...f, _type: "mission" })),
         ...posts.map(p => ({ ...p, _type: "post" })),
     ].sort((a, b) => {
-        const dateA = new Date(a.created_at || a.start_time || 0).getTime();
-        const dateB = new Date(b.created_at || b.start_time || 0).getTime();
+        const dateA = parseDate(a.created_at || a.start_time)?.getTime() || 0;
+        const dateB = parseDate(b.created_at || b.start_time)?.getTime() || 0;
         return dateB - dateA;
     });
 

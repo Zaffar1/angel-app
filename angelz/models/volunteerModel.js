@@ -1,4 +1,5 @@
 const connectDB = require("../config/db");
+const { toUTCISOString } = require("../utils/datetime");
 
 const Leaderboard = {
 
@@ -529,7 +530,7 @@ commentsByMission = commentRows.reduce((acc, comment) => {
 
   acc[comment.mission_id].push({
     ...comment,
-    created_at: toLocalISOString(comment.created_at)
+    created_at: toUTCISOString(comment.created_at)
   });
 
   return acc;
@@ -945,20 +946,6 @@ const feedsWithComments = formattedFeed.map(m => ({
 //     return volunteer || null;
 //   },
 // };
-
-
-function toLocalISOString(date) {
-  if (!date) return null;
-
-  try {
-    const d = new Date(date);
-    const tzOffset = d.getTimezoneOffset() * 60000;
-    return new Date(d - tzOffset).toISOString().slice(0, 19);
-  } catch {
-    return null;
-  }
-}
-
 
 
 module.exports = Leaderboard;

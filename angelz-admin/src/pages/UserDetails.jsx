@@ -4,6 +4,7 @@ import API from "../utils/Config";
 import Loader from "../component/Loader";
 import classNames from "classnames";
 import { getStatusClass, formatStatus } from "../utils/missionStatusUtils";
+import { formatDateTime } from "../utils/dateUtils";
 import {
   FaArrowLeft,
   FaBuilding,
@@ -89,19 +90,6 @@ const UserDetails = () => {
     setLoading(!active);
     setError(null);
   }, [id]);
-
-  const formatDateTime = (dateString) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return "N/A";
-    return date.toLocaleString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
 
   const getInitials = (name) => {
     if (!name) return "O";

@@ -1,9 +1,26 @@
 import { getLocale } from "../i18n";
 
 /**
- * Safely parses any date string, timestamp, or Date object into a valid Date in the user's local timezone.
+ * Dynamically detects the user's current IANA timezone from browser/device settings.
+ * Falls back safely to "UTC" if Intl timezone detection is unavailable.
+ */
+export function getUserTimeZone() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && typeof tz === "string") {
+      new Intl.DateTimeFormat(undefined, { timeZone: tz });
+      return tz;
+    }
+  } catch {
+    // Fallback below
+  }
+  return "UTC";
+}
+
+/**
+ * Safely parses any date string, timestamp, or Date object into a valid Date instant.
  * Handles MySQL DATETIME ("YYYY-MM-DD HH:mm:ss"), ISO strings with/without Z, and Unix timestamps.
- * Server timestamps stored in UTC without timezone offsets are normalized so the browser correctly converts to local timezone.
+ * Server timestamps stored in UTC without timezone offsets are normalized so conversion to the user's timezone is consistent.
  */
 export function parseDate(dateStr) {
   if (!dateStr) return null;
@@ -19,7 +36,7 @@ export function parseDate(dateStr) {
     return isNaN(d.getTime()) ? null : d;
   }
 
-  // Handle MySQL format "YYYY-MM-DD HH:mm:ss" -> replace space with 'T' and treat as UTC
+  // Handle MySQL format "YYYY-MM-DD HH:mm:ss" -> treat as UTC
   if (/^\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}/.test(str)) {
     str = str.replace(" ", "T") + "Z";
     const d = new Date(str);
@@ -27,7 +44,7 @@ export function parseDate(dateStr) {
   }
 
   // Explicit UTC with 'Z' or timezone offset
-  if (str.endsWith("Z") || /[+-]\d{2}:\d{2}$/.test(str)) {
+  if (str.endsWith("Z") || /[+-]\d{2}:?\d{2}$/.test(str)) {
     const d = new Date(str);
     if (!isNaN(d.getTime())) return d;
   }
@@ -54,18 +71,21 @@ export function parseDate(dateStr) {
 }
 
 /**
- * Convert "HH:mm" (24h) string → "h:mm AM/PM"
- * Example: "13:45" → "1:45 PM"
+ * Formats a full datetime in the user's detected timezone, or formats a time-only "HH:mm[:ss]"
+ * string without timezone shifting.
  */
 export function formatTime(value) {
   if (!value) return "";
 
   const str = String(value).trim();
-  // If it's a full date or datetime string
+  const timeZone = getUserTimeZone();
+
+  // Full date or datetime string -> convert from UTC instant to user's timezone
   if (str.includes("T") || str.includes("-") || str.includes("/") || str.includes(" ")) {
     const date = parseDate(str);
     if (date && !isNaN(date.getTime())) {
       return date.toLocaleTimeString(getLocale(), {
+        timeZone,
         hour: "2-digit",
         minute: "2-digit",
         hour12: true,
@@ -73,13 +93,14 @@ export function formatTime(value) {
     }
   }
 
-  // If it's a simple "HH:mm" or "HH:mm:ss"
-  if (/^\d{1,2}:\d{2}/.test(str)) {
+  // Time-only "HH:mm" or "HH:mm:ss" -> do NOT apply timezone conversion
+  if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(str)) {
     const [h, m] = str.split(":");
     const hour = parseInt(h, 10);
     const minute = parseInt(m, 10);
     if (!isNaN(hour) && !isNaN(minute)) {
-      return new Date(2000, 0, 1, hour, minute).toLocaleTimeString(getLocale(), {
+      return new Date(Date.UTC(2000, 0, 1, hour, minute)).toLocaleTimeString(getLocale(), {
+        timeZone: "UTC",
         hour: "numeric",
         minute: "2-digit",
         hour12: true,
@@ -91,10 +112,8 @@ export function formatTime(value) {
   return str;
 }
 
-
 /**
  * Convert "h:mm AM/PM" → "HH:mm" (24h)
- * Example: "1:45 PM" → "13:45"
  */
 export function parseTime(value) {
   if (!value) return "";
@@ -109,16 +128,18 @@ export function parseTime(value) {
 }
 
 /**
- * Format a full date (YYYY-MM-DD) → "MMM DD, YYYY"
- * Example: "2025-09-18" → "Sep 18, 2025"
+ * Formats a date-only ("YYYY-MM-DD") value without timezone shift, or converts a full UTC timestamp
+ * into the user's detected device timezone.
  */
 export function formatDate(dateStr) {
   if (!dateStr) return "";
   const str = String(dateStr).trim();
+
+  // Date-only "YYYY-MM-DD" -> keep calendar date unchanged (no timezone shift)
   if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
     const [y, m, d] = str.split("-").map(Number);
-    const localDate = new Date(y, m - 1, d);
-    return localDate.toLocaleDateString(getLocale(), {
+    return new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).toLocaleDateString(getLocale(), {
+      timeZone: "UTC",
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -128,26 +149,32 @@ export function formatDate(dateStr) {
   const date = parseDate(dateStr);
   if (!date || isNaN(date.getTime())) return "";
   return date.toLocaleDateString(getLocale(), {
+    timeZone: getUserTimeZone(),
     year: "numeric",
     month: "short",
     day: "numeric",
   });
 }
 
-/* Format time and date together according to user's local timezone */
+/* Format date and time together in the user's detected browser timezone */
 export function formatDateTime(dateStr) {
   if (!dateStr) return { date: "", time: "" };
 
   const date = parseDate(dateStr);
   if (!date || isNaN(date.getTime())) return { date: "", time: "" };
 
-  const formattedDate = date.toLocaleDateString(getLocale(), {
+  const timeZone = getUserTimeZone();
+  const locale = getLocale();
+
+  const formattedDate = date.toLocaleDateString(locale, {
+    timeZone,
     month: "short",
     day: "2-digit",
     year: "numeric",
   });
 
-  const formattedTime = date.toLocaleTimeString(getLocale(), {
+  const formattedTime = date.toLocaleTimeString(locale, {
+    timeZone,
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
@@ -156,22 +183,27 @@ export function formatDateTime(dateStr) {
   return { date: formattedDate, time: formattedTime };
 }
 
-/* Format date and local time from UTC/server timestamp */
+/* Format date and local time from UTC/server timestamp in the user's detected browser timezone */
 export function formatDateTimeWithLocalTime(dateStr) {
   if (!dateStr) return { date: "", time: "" };
 
   const date = parseDate(dateStr);
   if (!date || isNaN(date.getTime())) return { date: "", time: "" };
 
-  const formattedDate = date.toLocaleDateString(getLocale(), {
+  const timeZone = getUserTimeZone();
+  const locale = getLocale();
+
+  const formattedDate = date.toLocaleDateString(locale, {
+    timeZone,
     month: "short",
     day: "numeric",
     year: "numeric",
   });
-  const formattedTime = date.toLocaleTimeString(getLocale(), {
+  const formattedTime = date.toLocaleTimeString(locale, {
+    timeZone,
     hour: "2-digit",
     minute: "2-digit",
-    hour12: true
+    hour12: true,
   });
 
   return { date: formattedDate, time: formattedTime };
@@ -181,7 +213,12 @@ export function formatDateTimeWithLocalTime(dateStr) {
 export function isStartBeforeEnd(start, end) {
   if (!start || !end) return true;
 
-  if (typeof start === "string" && typeof end === "string" && /^\d{2}:\d{2}$/.test(start) && /^\d{2}:\d{2}$/.test(end)) {
+  if (
+    typeof start === "string" &&
+    typeof end === "string" &&
+    /^\d{2}:\d{2}(:\d{2})?$/.test(start) &&
+    /^\d{2}:\d{2}(:\d{2})?$/.test(end)
+  ) {
     const [sh, sm] = start.split(":").map(Number);
     const [eh, em] = end.split(":").map(Number);
     return eh * 60 + em > sh * 60 + sm;
@@ -197,7 +234,7 @@ export function isStartBeforeEnd(start, end) {
   return true;
 }
 
-// Convert local date/time string to standard UTC ISO string for backend
+// Convert user's local date/time input to standard UTC ISO string ("...Z") for backend storage
 export function toLocalISOString(dateStr) {
   if (!dateStr) return "";
   if (dateStr instanceof Date) {
@@ -207,29 +244,40 @@ export function toLocalISOString(dateStr) {
   if (!safeStr) return "";
 
   // If already an ISO string with Z or offset, preserve as standard UTC ISO
-  if (safeStr.endsWith("Z") || /[+-]\d{2}:\d{2}$/.test(safeStr)) {
+  if (safeStr.endsWith("Z") || /[+-]\d{2}:?\d{2}$/.test(safeStr)) {
     const d = new Date(safeStr);
     return isNaN(d.getTime()) ? "" : d.toISOString();
   }
 
-  // Date only: "YYYY-MM-DD"
+  // Date only: "YYYY-MM-DD" -> return normalized without local timezone shift
   if (/^\d{4}-\d{2}-\d{2}$/.test(safeStr)) {
-    safeStr += "T00:00:00";
+    return safeStr;
   }
 
-  // Local datetime: "YYYY-MM-DDTHH:mm"
+  // Local datetime from DateTimePicker: "YYYY-MM-DDTHH:mm" -> interpret in browser local timezone -> UTC ISO
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(safeStr)) {
     safeStr += ":00";
   }
 
-  const date = new Date(safeStr);
-  if (!isNaN(date.getTime())) return date.toISOString();
+  const localMatch = safeStr.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2}):(\d{2})$/);
+  if (localMatch) {
+    const [, y, m, d, hr, min, sec] = localMatch;
+    const localDate = new Date(
+      Number(y),
+      Number(m) - 1,
+      Number(d),
+      Number(hr),
+      Number(min),
+      Number(sec)
+    );
+    return isNaN(localDate.getTime()) ? "" : localDate.toISOString();
+  }
 
   const parsed = parseDate(safeStr);
   return parsed && !isNaN(parsed.getTime()) ? parsed.toISOString() : "";
 }
 
-// Convert date string or timestamp to local system datetime string (YYYY-MM-DDTHH:mm)
+// Convert UTC server timestamp into user's detected timezone as "YYYY-MM-DDTHH:mm" for pickers
 export const toDateTimeLocal = (dateString) => {
   if (!dateString) return "";
 
@@ -241,32 +289,67 @@ export const toDateTimeLocal = (dateString) => {
   const date = parseDate(dateString);
   if (!date || isNaN(date.getTime())) return "";
 
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const timeZone = getUserTimeZone();
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(date);
 
-  return `${year}-${month}-${day}T${hours}:${minutes}`;
+    const map = {};
+    for (const part of parts) {
+      if (part.type !== "literal") map[part.type] = part.value;
+    }
+    const hour = map.hour === "24" ? "00" : map.hour;
+    return `${map.year}-${map.month}-${map.day}T${hour}:${map.minute}`;
+  } catch {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  }
 };
 
 export const formatForDateTimePicker = (dateString) => {
   return toDateTimeLocal(dateString);
 };
 
-// Get today's date in local YYYY-MM-DD format (safe for minDate pickers)
+// Get today's date in user's detected timezone ("YYYY-MM-DD") for minDate pickers
 export const getTodayLocalDateString = () => {
-  const d = new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  const now = new Date();
+  const timeZone = getUserTimeZone();
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(now);
+
+    const map = {};
+    for (const part of parts) {
+      if (part.type !== "literal") map[part.type] = part.value;
+    }
+    return `${map.year}-${map.month}-${map.day}`;
+  } catch {
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
 };
 
-// Check if a date/time is past or current
+// Check if a date/time instant is past or current
 export const isPastOrCurrent = (dateStr) => {
   if (!dateStr) return false;
-  const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return false;
+  const d = parseDate(dateStr);
+  if (!d || isNaN(d.getTime())) return false;
   return d.getTime() <= Date.now();
 };

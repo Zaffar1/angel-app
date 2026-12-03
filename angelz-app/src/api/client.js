@@ -3,6 +3,7 @@ import { store } from "../app/store";
 import { clearCredentials } from "../features/auth/authSlice";
 import { queryClient } from "../app/queryClient";
 import { API_URL } from "../utils/envConfig";
+import { getUserTimeZone } from "../utils/dateUtils";
 
 // Ensure baseURL ends with /api without duplicating if API_URL already has /api
 const baseURL = API_URL.endsWith("/api") ? API_URL : `${API_URL}/api`;
@@ -25,6 +26,7 @@ api.interceptors.request.use((config) => {
   if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  config.headers["X-Timezone"] = getUserTimeZone();
   return config;
 });
 

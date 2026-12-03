@@ -1,5 +1,6 @@
 import { MISSION_STATUS } from "../constant/MISSION_STATUS";
 import i18n from "../i18n";
+import { parseDate } from "./dateUtils";
 
 export const MISSION_STATUS_STYLES = {
     [MISSION_STATUS.OPEN]: "bg-blue-100 text-blue-700",
@@ -51,8 +52,8 @@ export const getEffectiveMissionStatus = (status, startTime) => {
     if (!status) return "";
     const s = status.toLowerCase();
     if (s === MISSION_STATUS.SCHEDULED && startTime) {
-        const start = new Date(startTime);
-        if (!isNaN(start.getTime()) && start.getTime() <= Date.now()) {
+        const start = parseDate(startTime);
+        if (start && !isNaN(start.getTime()) && start.getTime() <= Date.now()) {
             return MISSION_STATUS.PROCESS;
         }
     }

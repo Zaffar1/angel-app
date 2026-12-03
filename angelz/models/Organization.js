@@ -1,5 +1,5 @@
 const connectDB = require("../config/db");
-const { toLocalISOString } = require("../utils/datetime");
+const { toUTCISOString } = require("../utils/datetime");
 
 
 // Insert or Update (Upsert) organization record
@@ -174,8 +174,8 @@ const findByUserId = async (userId) => {
 
     return {
       ...mission,
-      start_time: mission.start_time ? toLocalISOString(mission.start_time) : null,
-      end_time: mission.end_time ? toLocalISOString(mission.end_time) : null,
+      start_time: mission.start_time ? toUTCISOString(mission.start_time) : null,
+      end_time: mission.end_time ? toUTCISOString(mission.end_time) : null,
       pending_volunteers: pendingVolunteers,
       assigned_volunteers: assignedVolunteers,
       completed_volunteers: completedVolunteers,
@@ -272,7 +272,10 @@ const getOrganizations = async (limit) => {
      LIMIT ?`,
     [limit]
   );
-  return rows;
+  return rows.map((o) => ({
+    ...o,
+    created_at: o.created_at ? toUTCISOString(o.created_at) : null,
+  }));
 };
 
 
@@ -311,7 +314,11 @@ const getMissions = async (limit) => {
      LIMIT ?`,
     [limit]
   );
-  return rows;
+  return rows.map((m) => ({
+    ...m,
+    start_time: m.start_time ? toUTCISOString(m.start_time) : null,
+    end_time: m.end_time ? toUTCISOString(m.end_time) : null,
+  }));
 };
 
 

@@ -5,6 +5,7 @@ import { getImageUrl } from "../utils/getImageUrl";
 import Loader from "../component/Loader";
 import classNames from "classnames";
 import { getStatusClass, formatStatus } from "../utils/missionStatusUtils";
+import { formatDate, formatDateTime } from "../utils/dateUtils";
 import {
   FaArrowLeft,
   FaUsers,
@@ -51,30 +52,6 @@ const VolunteerGroupDetail = () => {
   const [error, setError] = useState(null);
   const [missionSearch, setMissionSearch] = useState("");
   const [memberSearch, setMemberSearch] = useState("");
-
-  const formatDateTime = (dateString) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return String(dateString);
-    return date.toLocaleString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return String(dateString);
-    return date.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
 
   const getInitials = (name) => {
     if (!name) return "VG";

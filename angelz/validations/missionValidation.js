@@ -15,6 +15,7 @@ exports.missionValidation = Joi.object({
 
   start_time: Joi.date().iso().optional(),
   end_time: Joi.date().iso().optional(),
+  timezone: Joi.string().max(64).optional().allow('', null),
 
   file: Joi.string().optional(),
 

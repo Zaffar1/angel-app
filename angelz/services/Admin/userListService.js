@@ -3,6 +3,7 @@ const Organization = require('../../models/Organization');
 const OrganizationMedia = require('../../models/OrganizationMedia');
 const { default: mongoose } = require('mongoose');
 const connectDB = require('../../config/db');
+const { toUTCISOString } = require('../../utils/datetime');
 
 async function getDashboardSummary() {
   const [organizations, volunteers, missions] = await Promise.all([
@@ -112,6 +113,10 @@ async function getDashboardStats(page = 1, limit = 10, sortBy = "id", sortOrder 
 
       return {
         ...mission,
+        start_time: mission.start_time ? toUTCISOString(mission.start_time) : null,
+        end_time: mission.end_time ? toUTCISOString(mission.end_time) : null,
+        created_at: mission.created_at ? toUTCISOString(mission.created_at) : null,
+        updated_at: mission.updated_at ? toUTCISOString(mission.updated_at) : null,
         assigned_count: mission.assigned_count || 0,
         applied_count: mission.applied_count || 0,
         assigned_volunteers: assignedVolunteers || [],
@@ -404,14 +409,7 @@ async function listOrganizations({
 
 function formatDateTime(date) {
   if (!date) return null;
-  try {
-    const d = new Date(date);
-    if (isNaN(d.getTime())) return String(date);
-    const tzOffset = d.getTimezoneOffset() * 60000;
-    return new Date(d.getTime() - tzOffset).toISOString().slice(0, 19);
-  } catch (e) {
-    return String(date);
-  }
+  return toUTCISOString(date) || String(date);
 }
 
 let hasMissionAssignedByCol = null;

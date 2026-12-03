@@ -4,6 +4,7 @@ import API from "../utils/Config";
 import Loader from "../component/Loader";
 import classNames from "classnames";
 import { getStatusClass, formatStatus } from "../utils/missionStatusUtils";
+import { formatDateTime } from "../utils/dateUtils";
 import {
   FaArrowLeft,
   FaUser,
@@ -123,19 +124,6 @@ const VolunteerDetail = () => {
       }));
     }
     return [];
-  };
-
-  const formatDateTime = (dateString) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return String(dateString);
-    return date.toLocaleString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
   };
 
   const getInitials = (name) => {

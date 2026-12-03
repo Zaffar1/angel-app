@@ -1,5 +1,34 @@
 const connectDB = require('../config/db');
-const { toLocalISOString, isFutureTime, getCurrentLocalTimeString, formatForMySQL } = require("../utils/datetime");
+const {
+  toUTCISOString,
+  isFutureTime,
+  getCurrentUTCTimeString,
+  formatUTCForMySQL,
+  resolveTimeZone,
+} = require("../utils/datetime");
+
+let hasMissionTimezoneCol = null;
+async function checkMissionTimezoneColumn(pool) {
+  if (hasMissionTimezoneCol !== null) return hasMissionTimezoneCol;
+  try {
+    const [cols] = await pool.query("SHOW COLUMNS FROM missions LIKE 'timezone'");
+    if (cols.length > 0) {
+      hasMissionTimezoneCol = true;
+    } else {
+      try {
+        await pool.query("ALTER TABLE missions ADD COLUMN timezone VARCHAR(64) NULL DEFAULT NULL");
+        hasMissionTimezoneCol = true;
+      } catch {
+        hasMissionTimezoneCol = false;
+      }
+    }
+  } catch {
+    hasMissionTimezoneCol = false;
+  }
+  return hasMissionTimezoneCol;
+}
+
+exports.checkMissionTimezoneColumn = checkMissionTimezoneColumn;
 
 exports.findByNameAndOrg = async (name, organizationId) => {
   const pool = await connectDB();
@@ -12,34 +41,47 @@ exports.findByNameAndOrg = async (name, organizationId) => {
 
 exports.insertMission = async (missionData) => {
   const pool = await connectDB();
-  const startTime = formatForMySQL(missionData.start_time);
-  const endTime = formatForMySQL(missionData.end_time);
-  const currentLocalTime = getCurrentLocalTimeString();
+  const hasTzCol = await checkMissionTimezoneColumn(pool);
+  const sourceTz = resolveTimeZone(missionData.timezone);
+  const startTime = formatUTCForMySQL(missionData.start_time, sourceTz);
+  const endTime = formatUTCForMySQL(missionData.end_time, sourceTz);
+  const currentUTCTime = getCurrentUTCTimeString();
 
+  const columns = [
+    'name', 'description', 'lat', 'lng', 'start_time', 'end_time', 'file',
+    'relevant_distance', 'work_type', 'organization_id', 'status',
+    'mission_type', 'volunteer_required', 'prefered_volunteer', 'points',
+    'allow_interaction', 'created_at',
+  ];
+  const values = [
+    missionData.name,
+    missionData.description || null,
+    missionData.lat,
+    missionData.lng,
+    startTime,
+    endTime,
+    missionData.file || null,
+    missionData.relevant_distance || null,
+    missionData.work_type || null,
+    missionData.organization_id,
+    "open",
+    missionData.mission_type || null,
+    missionData.volunteer_required || null,
+    JSON.stringify(missionData.prefered_volunteer || []),
+    missionData.points || 0,
+    JSON.stringify(missionData.allow_interaction || { comments: false, likes: false, share: false }),
+    currentUTCTime,
+  ];
+
+  if (hasTzCol) {
+    columns.push('timezone');
+    values.push(sourceTz);
+  }
+
+  const placeholders = columns.map(() => '?').join(', ');
   const [result] = await pool.query(
-    `INSERT INTO missions 
-     (name, description, lat, lng, start_time, end_time, file, relevant_distance, work_type, organization_id, status,
-     mission_type, volunteer_required, prefered_volunteer, points, allow_interaction, created_at) 
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      missionData.name,
-      missionData.description || null,
-      missionData.lat,
-      missionData.lng,
-      startTime,
-      endTime,
-      missionData.file || null,
-      missionData.relevant_distance || null,
-      missionData.work_type || null,
-      missionData.organization_id,
-      "open",
-      missionData.mission_type || null,
-      missionData.volunteer_required || null,
-      JSON.stringify(missionData.prefered_volunteer || []),
-      missionData.points || 0,
-      JSON.stringify(missionData.allow_interaction || { comments: false, likes: false, share: false }),
-      currentLocalTime
-    ]
+    `INSERT INTO missions (${columns.join(', ')}) VALUES (${placeholders})`,
+    values
   );
   return result.insertId;
 };
@@ -88,13 +130,15 @@ exports.findById = async (missionId) => {
 
     if (!mission) return null;
 
-    // Preserve raw database date/time values for accurate comparisons
+    // Preserve raw database date/time values (UTC) for accurate comparisons
     mission.raw_start_time = mission.start_time;
     mission.raw_end_time = mission.end_time;
 
-    // Format date/time fields safely
-    mission.start_time = mission.start_time ? toLocalISOString(mission.start_time) : null;
-    mission.end_time = mission.end_time ? toLocalISOString(mission.end_time) : null;
+    // Format date/time fields safely as UTC ISO 8601 (with 'Z')
+    mission.start_time = mission.start_time ? toUTCISOString(mission.start_time) : null;
+    mission.end_time = mission.end_time ? toUTCISOString(mission.end_time) : null;
+    if (mission.created_at) mission.created_at = toUTCISOString(mission.created_at);
+    if (mission.updated_at) mission.updated_at = toUTCISOString(mission.updated_at);
 
     // Auto-transition scheduled mission to 'process' if scheduled start time has arrived
     if (mission.status === 'scheduled' && !isFutureTime(mission.start_time || mission.raw_start_time)) {
@@ -315,24 +359,22 @@ exports.fetchAllFeeds = async (limit, offset, currentUserId) => {
         user_name: c.user_name,
         comment: c.comment,
         is_disabled: c.is_disabled,
-        created_at: toLocalISOString(c.created_at)
+        created_at: toUTCISOString(c.created_at)
       });
       return acc;
     }, {});
   }
 
-  // Attach comments to each mission
-  // const feedsWithComments = feeds.map(f => ({
-  //   ...f,
-  //   comments: commentsMap[f.id] || []
-  // }));
-
-  // Attach comments to each mission AND format latest_comment_at
+  // Attach comments to each mission AND format timestamps as UTC ISO
   const feedsWithComments = feeds.map(f => ({
     ...f,
+    start_time: f.start_time ? toUTCISOString(f.start_time) : null,
+    end_time: f.end_time ? toUTCISOString(f.end_time) : null,
+    created_at: f.created_at ? toUTCISOString(f.created_at) : null,
+    updated_at: f.updated_at ? toUTCISOString(f.updated_at) : null,
     comments: commentsMap[f.id] || [],
     latest_comment_at: f.latest_comment_at
-      ? toLocalISOString(f.latest_comment_at)
+      ? toUTCISOString(f.latest_comment_at)
       : null
   }));
 
@@ -873,7 +915,10 @@ exports.getComments = async (missionId, loggedInUserId) => {
   query += " ORDER BY c.id DESC";
 
   const [comments] = await pool.query(query, params);
-  return comments;
+  return comments.map((c) => ({
+    ...c,
+    created_at: c.created_at ? toUTCISOString(c.created_at) : null,
+  }));
 };
 
 
@@ -886,23 +931,23 @@ exports.getMissionsByUser = async (
 ) => {
   const pool = await connectDB();
 
-  const currentLocalTime = getCurrentLocalTimeString();
+  const currentUTCTime = getCurrentUTCTimeString();
 
-  // ✅ Auto-start scheduled missions whose start time has arrived
+  // ✅ Auto-start scheduled missions whose start time has arrived (UTC)
   await pool.query(`
     UPDATE missions
     SET status = 'process', notify = 1, notify_status = 1
     WHERE status = 'scheduled'
       AND start_time <= ?
-  `, [currentLocalTime]);
+  `, [currentUTCTime]);
 
-  // ✅ Expire old missions
+  // ✅ Expire old missions (UTC)
   await pool.query(`
     UPDATE missions
     SET status = 'expired'
     WHERE end_time <= ?
       AND status IN ('open', 'scheduled', 'process')
-  `, [currentLocalTime]);
+  `, [currentUTCTime]);
 
   // ✅ SAFE user type handling
   const userType = user?.type || null;
@@ -1010,8 +1055,11 @@ exports.getMissionsByUser = async (
           id: mission.id,
           name: mission.name,
           description: mission.description,
-          start_time: toLocalISOString(mission.start_time),
-          end_time: toLocalISOString(mission.end_time),
+          start_time: toUTCISOString(mission.start_time),
+          end_time: toUTCISOString(mission.end_time),
+          created_at: mission.created_at ? toUTCISOString(mission.created_at) : null,
+          updated_at: mission.updated_at ? toUTCISOString(mission.updated_at) : null,
+          timezone: mission.timezone || null,
           file: mission.file,
           mission_type: mission.mission_type,
           volunteer_required: mission.volunteer_required,
@@ -1610,23 +1658,23 @@ exports.getAllMissions = async (
     const sortColumn = SORTABLE_COLUMNS[sortBy] || "m.id";
     const order = sortOrder.toUpperCase() === "ASC" ? "ASC" : "DESC";
 
-    const currentLocalTime = getCurrentLocalTimeString();
+    const currentUTCTime = getCurrentUTCTimeString();
 
-    // Auto-start scheduled missions whose start time has arrived
+    // Auto-start scheduled missions whose start time has arrived (UTC)
     await pool.query(`
       UPDATE missions
       SET status = 'process', notify = 1, notify_status = 1
       WHERE status = 'scheduled'
         AND start_time <= ?
-    `, [currentLocalTime]);
+    `, [currentUTCTime]);
 
-    // Expire old missions
+    // Expire old missions (UTC)
     await pool.query(`
       UPDATE missions
       SET status = 'expired'
       WHERE end_time <= ?
         AND status IN ('open', 'scheduled', 'process')
-    `, [currentLocalTime]);
+    `, [currentUTCTime]);
 
     // Total count
     const [[{ total }]] = await pool.query(`
@@ -1689,8 +1737,10 @@ exports.getAllMissions = async (
 
         return {
           ...mission,
-          start_time: toLocalISOString(mission.start_time),
-          end_time: toLocalISOString(mission.end_time),
+          start_time: toUTCISOString(mission.start_time),
+          end_time: toUTCISOString(mission.end_time),
+          created_at: mission.created_at ? toUTCISOString(mission.created_at) : null,
+          updated_at: mission.updated_at ? toUTCISOString(mission.updated_at) : null,
           assigned_count: mission.assigned_count || 0,
           applied_count: mission.applied_count || 0,
           assigned_volunteers: assignedVolunteers,
@@ -1818,13 +1868,14 @@ exports.getAllMissions = async (
 
 exports.findNearbyMissions = async (userId, radiusMiles = 50) => {
   const pool = await connectDB();
+  const currentUTCTime = getCurrentUTCTimeString();
 
   await pool.query(`
       UPDATE missions
       SET status = 'expired'
-      WHERE end_time <= NOW()
+      WHERE end_time <= ?
         AND status = 'pending'
-    `);
+    `, [currentUTCTime]);
 
   const [rows] = await pool.query(`
     SELECT m.*,
@@ -1842,7 +1893,13 @@ exports.findNearbyMissions = async (userId, radiusMiles = 50) => {
     ORDER BY distance
   `, [userId, radiusMiles]);
 
-  return rows;
+  return rows.map((row) => ({
+    ...row,
+    start_time: row.start_time ? toUTCISOString(row.start_time) : null,
+    end_time: row.end_time ? toUTCISOString(row.end_time) : null,
+    created_at: row.created_at ? toUTCISOString(row.created_at) : null,
+    updated_at: row.updated_at ? toUTCISOString(row.updated_at) : null,
+  }));
 };
 
 // Check if volunteer is already assigned
@@ -2077,8 +2134,30 @@ exports.addPoints = async (missionId, volunteerId, conn) => {
 
 exports.updateMission = async (missionId, missionData) => {
   const pool = await connectDB();
-  const startTime = formatForMySQL(missionData.start_time);
-  const endTime = formatForMySQL(missionData.end_time);
+  const hasTzCol = await checkMissionTimezoneColumn(pool);
+  const sourceTz = resolveTimeZone(missionData.timezone);
+  const startTime = formatUTCForMySQL(missionData.start_time, sourceTz);
+  const endTime = formatUTCForMySQL(missionData.end_time, sourceTz);
+
+  const tzClause = hasTzCol ? ', timezone = ?' : '';
+  const params = [
+    missionData.name,
+    missionData.description || null,
+    missionData.lat,
+    missionData.lng,
+    startTime,
+    endTime,
+    missionData.file || null,
+    missionData.relevant_distance || null,
+    missionData.work_type || null,
+    missionData.mission_type || null,
+    missionData.volunteer_required || null,
+    missionData.points || null,
+    missionData.allow_interaction || null,
+    ...(hasTzCol ? [sourceTz] : []),
+    missionId,
+    missionData.organization_id,
+  ];
 
   const [result] = await pool.query(
     `UPDATE missions SET 
@@ -2094,25 +2173,9 @@ exports.updateMission = async (missionId, missionData) => {
       mission_type = ?,
       volunteer_required = ?,
       points = ?,
-      allow_interaction = ?
+      allow_interaction = ?${tzClause}
     WHERE id = ? AND organization_id = ?`,
-    [
-      missionData.name,
-      missionData.description || null,
-      missionData.lat,
-      missionData.lng,
-      startTime,
-      endTime,
-      missionData.file || null,
-      missionData.relevant_distance || null,
-      missionData.work_type || null,
-      missionData.mission_type || null,
-      missionData.volunteer_required || null,
-      missionData.points || null,
-      missionData.allow_interaction || null,
-      missionId,
-      missionData.organization_id,
-    ]
+    params
   );
 
   return result.affectedRows;

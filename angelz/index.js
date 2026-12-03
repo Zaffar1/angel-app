@@ -20,6 +20,7 @@ const userPostRoutes = require('./routes/userPostRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const missionScheduler = require('./cron/missionScheduler');
 const volunteerGroupRoutes = require('./routes/volunteerGroupRoutes');
+const { extractRequestTimeZone } = require('./utils/datetime');
 
 const app = express();
 
@@ -61,9 +62,15 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Timezone']
   })
 );
+
+// Attach validated caller IANA timezone (fallback: UTC) on every request
+app.use((req, res, next) => {
+  req.userTimezone = extractRequestTimeZone(req);
+  next();
+});
 
 // ==========================================
 // DATABASE & SCHEDULER

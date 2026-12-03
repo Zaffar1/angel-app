@@ -5,6 +5,7 @@ import API from "../utils/Config";
 import Loader from "../component/Loader";
 import classNames from "classnames";
 import { getStatusClass, formatStatus } from "../utils/missionStatusUtils";
+import { formatDateTime } from "../utils/dateUtils";
 import {
   FaArrowLeft,
   FaUsers,
@@ -202,19 +203,6 @@ const MissionDetail = () => {
   const orgContact = activeOrg.contact_no || activeOrg.phone || (validDirectOrg && (mission?.contact_no || mission?.organization_phone));
   const orgAddress = activeOrg.address || (validDirectOrg && (mission?.organization_address || mission?.address));
   const orgType = activeOrg.company_type || activeOrg.type || (validDirectOrg && mission?.company_type);
-
-  const formatDateTime = (dateString) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return "N/A";
-    return date.toLocaleString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
 
   const getInitials = (name) => {
     if (!name) return "V";

@@ -9,7 +9,14 @@ const { notifyUser } = require("../services/socket");
 const missionRequestModel = require("../models/Mission");
 const notificationModel = require("../models/notificationModel");
 const model = require('../models/VolunteerInviteModel');
-const { isFutureTime, parseLocalDateTime } = require('../utils/datetime');
+const {
+  isFutureTime,
+  toUTCDate,
+  toUTCISOString,
+  formatUTCForMySQL,
+  formatInTimeZone,
+  resolveTimeZone,
+} = require('../utils/datetime');
 
 exports.createMission = async (missionData, files, organizationId) => {
   const lat = missionData.lat ? parseFloat(missionData.lat) : null;
@@ -1107,7 +1114,7 @@ exports.getAllFeeds = async (page, limit, currentUserId) => {
 // };
 
 
-exports.startMission = async (missionId, volunteerId) => {
+exports.startMission = async (missionId, volunteerId, userTimezone = 'UTC') => {
   const mission = await missionModel.findById(missionId);
   if (!mission) throw { type: "not_found", message: "Mission does not exist" };
 
@@ -1119,7 +1126,10 @@ exports.startMission = async (missionId, volunteerId) => {
 
   const startTimeVal = mission.raw_start_time || mission.start_time;
   const isFuture = isFutureTime(startTimeVal);
-  const startTime = parseLocalDateTime(startTimeVal) || new Date();
+  const startTime = toUTCDate(startTimeVal) || new Date();
+  const displayTimeZone = resolveTimeZone(userTimezone, mission.timezone || 'UTC');
+  const formattedStartTime = formatInTimeZone(startTime, displayTimeZone);
+  const startTimeIso = toUTCISOString(startTime);
 
   // Mission start time is in the future — schedule it
   if (isFuture) {
@@ -1131,17 +1141,22 @@ exports.startMission = async (missionId, volunteerId) => {
       sender_id: organizationUserId,
       receiver_id: volunteer.id,
       type: "mission_scheduled",
-      message: `Your mission "${mission.name}" is scheduled to start at ${startTime.toLocaleString()}.`,
-      meta: { missionId },
+      message: `Your mission "${mission.name}" is scheduled to start at ${formattedStartTime}.`,
+      meta: {
+        missionId,
+        startTime: startTimeIso,
+        timezone: mission.timezone || displayTimeZone,
+      },
     });
     notifyUser(volunteer.id, notif);
 
     return {
-      message: `Mission "${mission.name}" is scheduled to start at ${startTime.toLocaleString()}.`,
+      message: `Mission "${mission.name}" is scheduled to start at ${formattedStartTime}.`,
       data: {
         missionName: mission.name,
         volunteerName: volunteer.name,
-        startTime: startTime,
+        startTime: startTimeIso,
+        timezone: mission.timezone || displayTimeZone,
         status: mission.status === 'completion_requested' ? 'completion_requested' : 'scheduled',
       },
     };
@@ -3000,14 +3015,23 @@ exports.rejectedMissions = async (req, res) => {
   }
 }
 
-exports.addCheckIn = async (missionId, volunteerId, checkInTime, checkOutTime = null, pointsEarned = 0) => {
+exports.addCheckIn = async (
+  missionId,
+  volunteerId,
+  checkInTime,
+  checkOutTime = null,
+  pointsEarned = 0,
+  userTimezone = 'UTC'
+) => {
   try {
     const pool = await connectDB();
+    const formattedCheckIn = formatUTCForMySQL(checkInTime, userTimezone);
+    const formattedCheckOut = checkOutTime ? formatUTCForMySQL(checkOutTime, userTimezone) : null;
 
     const [result] = await pool.query(
       `INSERT INTO mission_checkins (mission_id, volunteer_id, check_in_time, check_out_time, points_earned)
        VALUES (?, ?, ?, ?, ?)`,
-      [missionId, volunteerId, checkInTime, checkOutTime, pointsEarned]
+      [missionId, volunteerId, formattedCheckIn, formattedCheckOut, pointsEarned]
     );
 
     return { checkInId: result.insertId };
@@ -3020,15 +3044,16 @@ exports.addCheckIn = async (missionId, volunteerId, checkInTime, checkOutTime = 
 
 
 
-exports.updateCheckOut = async (checkInId, checkOutTime, pointsEarned) => {
+exports.updateCheckOut = async (checkInId, checkOutTime, pointsEarned, userTimezone = 'UTC') => {
   try {
     const pool = await connectDB();
+    const formattedCheckOut = formatUTCForMySQL(checkOutTime, userTimezone);
 
     await pool.query(
       `UPDATE mission_checkins 
        SET check_out_time = ?, points_earned = ? 
        WHERE id = ?`,
-      [checkOutTime, pointsEarned, checkInId]
+      [formattedCheckOut, pointsEarned, checkInId]
     );
 
   } catch (error) {

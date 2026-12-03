@@ -9,7 +9,7 @@ import MapComponent from "../../components/MapComponent";
 import { DateTimePicker } from "../../components/DateTimePicker";
 import { editMissionSchema } from "../../schema/mission";
 import { useUpdateMission, useMissionDetail } from "../../api/mission";
-import { formatForDateTimePicker, toLocalISOString } from "../../utils/dateUtils";
+import { formatForDateTimePicker, toLocalISOString, getUserTimeZone } from "../../utils/dateUtils";
 import { safeParseJson } from "../../utils/safeParseJson";
 import { showError } from "../../utils/toast";
 import { getNonEditableMissionMessage, getNonEditableMissionReason } from "../../utils/missionStatusUtils";
@@ -113,6 +113,7 @@ export default function EditMissionForm() {
                 data[key] = toLocalISOString(data[key]);
             }
         });
+        data.timezone = getUserTimeZone();
 
         if (!Array.isArray(data.images)) data.images = [];
         if (!data.status) data.status = mission?.status || "open";

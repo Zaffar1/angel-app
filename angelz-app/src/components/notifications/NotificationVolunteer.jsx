@@ -11,7 +11,7 @@ import {
   useRejectOrganizationInvite,
 } from "../../api/mission";
 import { useUpdateGroupVolunteerMissionStatus } from "../../api/volunteerGroup";
-import { formatDateTime } from "../../utils/dateUtils";
+import { formatDateTime, formatDateTimeWithLocalTime } from "../../utils/dateUtils";
 import { MISSION_STATUS, MISSION_TYPE } from "../../constant/MISSION_STATUS";
 import useUserProfile from "../../hooks/useUserProfile";
 
@@ -271,7 +271,22 @@ export default function NotificationVolunteer({ onClose }) {
                       className={`text-[13px] leading-[1.45] break-words transition-colors ${isUnread ? "font-medium text-gray-900" : "font-normal text-gray-700 group-hover:text-gray-900"
                         } ${expandedId === n.id ? "" : "line-clamp-3"}`}
                     >
-                      {n.message}
+                      {(() => {
+                        if (
+                          n.type === MISSION_TYPE.MISSION_SCHEDULED &&
+                          meta?.startTime &&
+                          typeof n.message === "string" &&
+                          n.message.includes("is scheduled to start at ")
+                        ) {
+                          const { date: localStartDate, time: localStartTime } =
+                            formatDateTimeWithLocalTime(meta.startTime);
+                          if (localStartDate && localStartTime) {
+                            const prefix = n.message.split("is scheduled to start at ")[0];
+                            return `${prefix}is scheduled to start at ${localStartDate}, ${localStartTime}.`;
+                          }
+                        }
+                        return n.message;
+                      })()}
                     </p>
                     <p className="text-[11px] text-gray-400 mt-1 flex items-center gap-1.5">
                       <span className="capitalize">{date}</span>

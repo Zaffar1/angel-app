@@ -20,6 +20,7 @@ import classNames from "classnames";
 import { getStatusClass, formatStatus } from "../utils/missionStatusUtils";
 import API from "../utils/Config";
 import { getImageUrl } from "../utils/getImageUrl";
+import { formatDate, formatDateTime } from "../utils/dateUtils";
 
 const VolunteerGroupTable = ({
   data = [],
@@ -280,30 +281,6 @@ const VolunteerGroupTable = ({
         {sortOrder === "asc" ? "▲" : "▼"}
       </span>
     );
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return "N/A";
-    return date.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
-  const formatDateTime = (dateString) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return String(dateString);
-    return date.toLocaleString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
   };
 
   const getInitials = (name) => {

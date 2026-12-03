@@ -19,9 +19,12 @@ export function DateTimePicker({ value, onChange, label, error, minDate, require
         }
 
         try {
-            // Case 1: If value is already in local "YYYY-MM-DDTHH:mm" format (with or without seconds)
-            if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) {
-                const [dPart, tPart] = value.split('T');
+            // Case 1: Only treat as raw local picker value if it has NO timezone offset or 'Z'
+            if (
+                typeof value === 'string' &&
+                /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value.trim())
+            ) {
+                const [dPart, tPart] = value.trim().split('T');
                 setDate(dPart);
                 setTime(tPart.slice(0, 5));
                 return;

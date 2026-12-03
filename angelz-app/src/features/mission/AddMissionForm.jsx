@@ -8,7 +8,7 @@ import { useCreateMission } from "../../api/mission";
 import { useNavigate } from "react-router-dom";
 import MapComponent from "../../components/MapComponent";
 import { DateTimePicker } from "../../components/DateTimePicker";
-import { toLocalISOString, getTodayLocalDateString } from "../../utils/dateUtils";
+import { toLocalISOString, getTodayLocalDateString, getUserTimeZone } from "../../utils/dateUtils";
 
 import {
   FaHeart, FaRegHeart, FaPaperPlane, FaComment, FaRegComment
@@ -50,6 +50,7 @@ export default function AddMissionForm() {
         data[key] = toLocalISOString(data[key]);
       }
     });
+    data.timezone = getUserTimeZone();
     if (!Array.isArray(data.images)) data.images = [];
     Object.entries(data).forEach(([key, value]) => {
       if (value == null) return;
