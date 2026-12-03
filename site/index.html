@@ -1,167 +1,486 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Angelz — Connect Volunteers, Groups &amp; Organizations</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      color: #0f172a;
-      background: linear-gradient(135deg, #f0f6ff 0%, #ffffff 55%, #f5f3ff 100%);
-      min-height: 100vh;
-      line-height: 1.6;
-    }
-    header {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .brand {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #2563eb;
-      text-decoration: none;
-      letter-spacing: -0.02em;
-    }
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .btn {
-      display: inline-block;
-      padding: 10px 20px;
-      border-radius: 9999px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      text-decoration: none;
-      transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary {
-      background: #2563eb;
-      color: #ffffff;
-    }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-outline {
-      border: 1px solid #cbd5e1;
-      color: #1e293b;
-      background: #ffffff;
-    }
-    .btn-outline:hover { background: #f8fafc; }
-    main {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 56px 20px 80px;
-      text-align: center;
-    }
-    .badge {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 9999px;
-      background: #dbeafe;
-      color: #1d4ed8;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 20px;
-    }
-    h1 {
-      font-size: clamp(2rem, 4.5vw, 3.4rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      max-width: 780px;
-      margin: 0 auto 20px;
-      line-height: 1.15;
-    }
-    .subtitle {
-      font-size: 1.1rem;
-      color: #475569;
-      max-width: 640px;
-      margin: 0 auto 36px;
-    }
-    .actions {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 56px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 20px;
-      text-align: left;
-    }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-    }
-    .card h3 {
-      font-size: 1.1rem;
-      margin-bottom: 8px;
-      color: #0f172a;
-    }
-    .card p {
-      font-size: 0.95rem;
-      color: #64748b;
-    }
-    footer {
-      text-align: center;
-      padding: 24px 20px 40px;
-      color: #64748b;
-      font-size: 0.875rem;
-    }
-  </style>
+  <title>AngelzApp – Make a Difference. One Connection at a Time</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
+
 <body>
-  <header>
-    <a href="/" class="brand">Angelz</a>
-    <nav>
-      <a href="/webapp/login" class="btn btn-outline">Sign In</a>
-      <a href="/webapp" class="btn btn-primary">Open Web App</a>
-    </nav>
+
+  <!-- ================= HEADER ================= -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="https://angelzapp.com/" class="logo">
+        <img src="/image/logo.png"
+          alt="AngelzApp" />
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="#about">About us</a>
+        <a href="#how">How It Works</a>
+        <a href="#community">Join Our Community</a>
+        <a href="#leaderboard">Leader Board</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#contact">Contact</a>
+        <a href="https://angelzapp.com/webapp" class="btn btn--orange nav__mobile-btn"><i class="fa-solid fa-bolt"></i> Visit App</a>
+      </nav>
+
+      <a href="https://angelzapp.com/webapp" class="btn btn--orange btn--sm header__cta"><i class="fa-solid fa-bolt"></i> Visit App</a>
+
+      <button class="burger" id="burger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </header>
 
-  <main>
-    <span class="badge">Community Volunteering Platform</span>
-    <h1>Empowering Volunteers &amp; Organizations Together</h1>
-    <p class="subtitle">
-      Discover local and virtual missions, coordinate volunteer groups, track impact points,
-      and share community stories — all in one place.
-    </p>
-    <div class="actions">
-      <a href="/webapp" class="btn btn-primary">Launch Web App</a>
-      <a href="/webapp/register" class="btn btn-outline">Create an Account</a>
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="home">
+
+    <div class="container hero__inner">
+      <div class="hero__content">
+        <h1 class="hero__title fade-up">
+          Make a Difference. One Connection
+          <span class="hero__underline">at a Time</span>
+        </h1>
+        <p class="hero__text fade-up" data-delay="100">
+          AngelzApp connects volunteers with people who need companionship — in person or virtually.
+          Because no one should feel alone.
+        </p>
+        <div class="hero__btns fade-up" data-delay="200">
+          <a href="#community" class="btn btn--orange">Become a Volunteer</a>
+          <a href="#donate" class="btn btn--orange">Help us</a>
+        </div>
+      </div>
+
+      <div class="hero__media fade-up" data-delay="150">
+        <video autoplay muted loop playsinline preload="auto">
+          <source src="/image/hero.mp4"
+            type="video/mp4" />
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INTRO ================= -->
+  <section class="intro" id="about">
+    <div class="container">
+      <div class="intro__box fade-up">
+        <span class="intro__circle"></span>
+        <p class="intro__text">
+          AngelzApp is a modern platform designed to solve one of today's biggest challenges — loneliness.
+          We connect caring volunteers with individuals who need emotional support, companionship, and human connection.
+        </p>
+        <svg class="intro__squiggle" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M5 22 C 60 30, 110 30, 150 22 C 175 16, 160 6, 150 14 C 140 24, 170 34, 210 28 C 300 16, 420 12, 595 14"
+            fill="none" stroke="#2f6bff" stroke-width="5" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIDEO (3rd section) ================= -->
+  <section class="video-sec">
+    <div class="container">
+      <div class="video-sec__wrap fade-up">
+        <video autoplay muted loop playsinline preload="auto">
+          <source
+            src="/image/AngelzApp_V01_Updated-1.mp4"
+            type="video/mp4" />
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="how" id="how">
+    <div class="container">
+      <h2 class="sec-title fade-up"><span class="grad-text">Making</span> Friends Is Easy</h2>
+      <p class="sec-sub fade-up" data-delay="100">Making a difference is easier than you think!</p>
+
+      <div class="how__grid">
+        <div class="how__item fade-up" data-delay="0">
+          <img src="/image/target-300x300.png"
+            alt="Create Mission" />
+          <h3>Create Mission</h3>
+          <p>Easily create a request for companionship or support, whether it's for a visit, a conversation, or ongoing
+            help through your organization.</p>
+        </div>
+        <div class="how__item fade-up" data-delay="100">
+          <img src="/image/profile-300x300.png"
+            alt="Choose the Right Angel" />
+          <h3>Choose the Right Angel</h3>
+          <p>Browse available volunteers or get matched with the most suitable Angel based on availability, location,
+            and preferences.</p>
+        </div>
+        <div class="how__item fade-up" data-delay="200">
+          <img src="/image/handshake-1-300x300.png"
+            alt="Start the Connection" />
+          <h3>Start the Connection</h3>
+          <p>Connect in person or virtually and begin making a real difference in someone's life through simple,
+            meaningful interactions.</p>
+        </div>
+        <div class="how__item fade-up" data-delay="300">
+          <img src="/image/trophy-1-300x300.png"
+            alt="Earn & Get Rewarded" />
+          <h3>Earn &amp; Get Rewarded</h3>
+          <p>As you help others, earn points, unlock Angel levels, and get recognized on leaderboards — with exciting
+            rewards coming soon.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MOVEMENT ================= -->
+  <section class="movement" id="community">
+    <div class="container movement__inner">
+      <div class="movement__img fade-up">
+        <!-- Replace with your own image if needed -->
+        <img src="/image/hugg.webp"
+          alt="Volunteer using AngelzApp" />
+      </div>
+
+      <div class="movement__content">
+        <h2 class="movement__title fade-up">
+          <span class="grad-text">Become part</span> of a global movement focused on
+          <span class="grad-text">kindness, connection,</span> and
+          <span class="grad-text">real impact.</span>
+        </h2>
+        <ul class="checklist">
+          <li class="fade-up" data-delay="0"><i class="fa-solid fa-check"></i> Flexible volunteering</li>
+          <li class="fade-up" data-delay="100"><i class="fa-solid fa-check"></i> Easy onboarding</li>
+          <li class="fade-up" data-delay="200"><i class="fa-solid fa-check"></i> Secure platform</li>
+          <li class="fade-up" data-delay="300"><i class="fa-solid fa-check"></i> Real-time tracking</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEADERBOARD ================= -->
+  <section class="leaderboard" id="leaderboard">
+    <div class="container">
+      <h2 class="sec-title sec-title--dark fade-up">Earn points and unlock Angel levels</h2>
+      <div class="leaderboard__embed fade-up" data-delay="100">
+        <iframe src="https://angelzapp.com/webapp/leaderboard/embed" width="78%" height="800" frameborder="0"
+          allow="clipboard-read; clipboard-write" allowfullscreen title="Volunteer Leaderboard"
+          style="border:none;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.10);" class="iframe"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TESTIMONIALS ================= -->
+  <section class="testimonials" id="reviews">
+    <div class="container">
+      <h2 class="testimonials__title fade-up">
+        Trusted by over 4,000<br />
+        clients worldwide
+        <span class="avatars">
+          <span class="av"><img src="/image/face.jpg"/></span>
+          <span class="av"><img src="/image/saas-face-2.jpeg"/></span>
+          <span class="av"><img src="/image/face-2-1.jpg"/></span>
+        </span>
+      </h2>
     </div>
 
-    <section class="grid">
-      <div class="card">
-        <h3>Find Missions Nearby</h3>
-        <p>Browse on-site and virtual missions tailored to your skills, schedule, and location.</p>
-      </div>
-      <div class="card">
-        <h3>Coordinate Groups</h3>
-        <p>Manage volunteer teams, assign members to missions, and collaborate effortlessly.</p>
-      </div>
-      <div class="card">
-        <h3>Track Community Impact</h3>
-        <p>Earn points, celebrate milestones, and climb the volunteer leaderboard.</p>
-      </div>
-    </section>
-  </main>
+    <div class="slider fade-up" data-delay="100">
+      <div class="slider__track" id="sliderTrack">
+        <div class="t-card">
+          <div class="t-card__bubble">
+            <span class="t-card__quote">&ldquo;</span>
+            <p>Such a fantastic platform! The entire process, from awarding a mission to getting rewards, is incredibly
+              smooth. There is no greater joy than helping others, and AngelzApp has truly mastered the art of bringing
+              people together.</p>
+          </div>
+          <div class="t-card__name">Jack Graham</div>
+          <div class="t-card__company">Coffee Inc</div>
+        </div>
 
-  <footer>
-    &copy; 2026 Angelz App. Replace this dummy landing page in <code>site/index.html</code> anytime.
+        <div class="t-card">
+          <div class="t-card__bubble">
+            <span class="t-card__quote">&ldquo;</span>
+            <p>absolutely love the concept of AngelzApp. I created a mission and was blown away by how quickly I
+              received a response. The volunteers are incredibly supportive, and the interface is so simple that anyone
+              can use it. Truly a wonderful experience!</p>
+          </div>
+          <div class="t-card__name">Sarah Jenkins</div>
+          <div class="t-card__company">Owl Eyes</div>
+        </div>
+
+        <div class="t-card">
+          <div class="t-card__bubble">
+            <span class="t-card__quote">&ldquo;</span>
+            <p>I've always wanted to give back to my community but didn't know where to start. This app made it so easy.
+              Volunteering is now just a few clicks away for me. Highly recommended for anyone looking to make a real
+              impact!</p>
+          </div>
+          <div class="t-card__name">Eve Crawford</div>
+          <div class="t-card__company">ThemeNectar</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slider__nav fade-up">
+      <button class="slider__btn" id="prevBtn" aria-label="Previous"><i class="fa-solid fa-arrow-left"></i></button>
+      <button class="slider__btn" id="nextBtn" aria-label="Next"><i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+  </section>
+
+  <!-- ================= DONATION ================= -->
+  <section class="donate" id="donate">
+    <div class="container">
+      <h2 class="sec-title sec-title--dark fade-up">Your <span class="grad-text">Generosity</span> changes<br />lives
+      </h2>
+      <p class="donate__text fade-up" data-delay="100">
+        Your Generosity changes lives Every contribution helps us bring connection to those who need it most.<br />
+        Your donations fund volunteer training, platform development, community outreach, and partnerships with
+        healthcare organizations.
+      </p>
+
+      <form class="donate-form fade-up" id="donateForm" data-delay="150" novalidate>
+        <!-- Amount -->
+        <label class="f-label">Donation amount</label>
+        <div class="amounts" id="amounts">
+          <button type="button" class="chip active" data-amount="1">$1</button>
+          <button type="button" class="chip" data-amount="2">$2</button>
+          <button type="button" class="chip" data-amount="5">$5</button>
+          <button type="button" class="chip" data-amount="10">$10</button>
+          <button type="button" class="chip" data-amount="20">$20</button>
+          <button type="button" class="chip" data-amount="50">$50</button>
+          <button type="button" class="chip" data-amount="100">$100</button>
+          <button type="button" class="chip" data-amount="other">Other</button>
+        </div>
+        <div class="other-amount" id="otherAmount">
+          <span>$</span><input type="number" min="1" placeholder="Enter amount" />
+        </div>
+
+        <!-- Frequency -->
+        <label class="f-label">Donation frequency</label>
+        <div class="freq" id="freq">
+          <button type="button" class="active">One-time</button>
+          <button type="button">Monthly</button>
+          <button type="button">Annual</button>
+        </div>
+
+        <!-- Email -->
+        <label class="f-label" for="email">E-mail address</label>
+        <input class="f-input" type="email" id="email" value="admin@sienna-hyena-231903.hostingersite.com" />
+
+        <!-- Cardholder -->
+        <label class="f-label" for="cardholder">Cardholder's name</label>
+        <input class="f-input" type="text" id="cardholder" />
+
+        <!-- Stripe-like payment element -->
+        <div class="stripe">
+          <div class="pay-tabs" id="payTabs">
+            <button type="button" class="pay-tab active" data-tab="card">
+              <i class="fa-regular fa-credit-card"></i><span>Card</span>
+            </button>
+            <button type="button" class="pay-tab" data-tab="bank">
+              <i class="fa-solid fa-building-columns"></i><span>Bank</span>
+            </button>
+          </div>
+
+          <!-- CARD PANEL -->
+          <div class="pay-panel active" id="panel-card">
+            <div class="link-line"><i class="fa-solid fa-lock"></i> Secure, fast checkout with Link <i
+                class="fa-solid fa-chevron-down"></i></div>
+
+            <label class="s-label">Card number</label>
+            <div class="s-input-wrap">
+              <input class="s-input" type="text" id="cardNumber" placeholder="1234 1234 1234 1234" inputmode="numeric"
+                maxlength="19" />
+              <span class="card-brands">
+                <i class="fa-brands fa-cc-mastercard" style="color:#eb001b"></i>
+                <i class="fa-brands fa-cc-visa" style="color:#1a1f71"></i>
+                <i class="fa-brands fa-cc-amex" style="color:#2e77bc"></i>
+                <i class="fa-brands fa-cc-jcb" style="color:#0b7a3e"></i>
+              </span>
+            </div>
+
+            <div class="s-row">
+              <div>
+                <label class="s-label">Expiration date</label>
+                <input class="s-input" type="text" id="expiry" placeholder="MM / YY" inputmode="numeric"
+                  maxlength="7" />
+              </div>
+              <div>
+                <label class="s-label">Security code</label>
+                <div class="s-input-wrap">
+                  <input class="s-input" type="text" placeholder="CVC" inputmode="numeric" maxlength="4" />
+                  <i class="fa-regular fa-credit-card s-icon"></i>
+                </div>
+              </div>
+            </div>
+
+            <label class="s-label">Country</label>
+            <select class="s-input s-select">
+              <option>Pakistan</option>
+              <option>United States</option>
+              <option>United Kingdom</option>
+              <option>Canada</option>
+              <option>Australia</option>
+              <option>United Arab Emirates</option>
+              <option>Saudi Arabia</option>
+              <option>India</option>
+              <option>Germany</option>
+            </select>
+
+            <div class="link-box">
+              <span class="link-box__opt">Optional</span>
+              <div class="link-box__title">Save my information for faster checkout</div>
+
+              <label class="s-label">Email</label>
+              <input class="s-input" type="email" placeholder="you@example.com" />
+
+              <label class="s-label">Mobile number</label>
+              <div class="phone">
+                <span class="phone__flag">🇵🇰 <i class="fa-solid fa-chevron-down"></i></span>
+                <input class="s-input" type="tel" placeholder="0301 2345678" />
+              </div>
+
+              <label class="s-label">Full name</label>
+              <input class="s-input" type="text" placeholder="First and last name" />
+
+              <p class="link-box__legal">
+                <strong><i class="fa-solid fa-link"></i> link</strong> · By providing your phone number and email, you
+                agree to create an account
+                subject to Link's <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.
+              </p>
+            </div>
+          </div>
+
+          <!-- BANK PANEL -->
+          <div class="pay-panel" id="panel-bank">
+            <label class="s-label">Full name</label>
+            <input class="s-input" type="text" placeholder="First and last name" />
+            <label class="s-label">Email</label>
+            <input class="s-input" type="email" placeholder="you@example.com" />
+            <label class="s-label">Bank</label>
+            <div class="bank-search"><i class="fa-solid fa-magnifying-glass"></i><input class="s-input" type="text"
+                placeholder="Search for your bank" /></div>
+            <p class="link-box__legal">By continuing, you agree to authorize payments pursuant to these terms.</p>
+          </div>
+        </div>
+
+        <label class="cover-fee">
+          <input type="checkbox" id="coverFee" />
+          <span>I'd like to cover the transaction fees of $0.30 + 2.9%.</span>
+        </label>
+
+        <div class="donate-form__foot">
+          <button type="submit" class="donate-btn" id="donateBtn">Donate</button>
+          <span class="test-mode">TEST MODE</span>
+        </div>
+        <p class="donate-form__msg" id="donateMsg"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= MARQUEE ================= -->
+  <section class="marquee-sec">
+    <div class="marquee marquee--blue">
+      <div class="marquee__track">
+        <div class="marquee__group">
+          <span>Hope</span><span><b>#</b>Change</span><span><i
+              class="fa-solid fa-heart"></i>Impact</span><span><b>#</b>Support</span><span><i
+              class="fa-solid fa-heart"></i>Together</span>
+          <span>Hope</span><span><b>#</b>Change</span><span><i
+              class="fa-solid fa-heart"></i>Impact</span><span><b>#</b>Support</span><span><i
+              class="fa-solid fa-heart"></i>Together</span>
+        </div>
+        <div class="marquee__group" aria-hidden="true">
+          <span>Hope</span><span><b>#</b>Change</span><span><i
+              class="fa-solid fa-heart"></i>Impact</span><span><b>#</b>Support</span><span><i
+              class="fa-solid fa-heart"></i>Together</span>
+          <span>Hope</span><span><b>#</b>Change</span><span><i
+              class="fa-solid fa-heart"></i>Impact</span><span><b>#</b>Support</span><span><i
+              class="fa-solid fa-heart"></i>Together</span>
+        </div>
+      </div>
+    </div>
+    <div class="marquee marquee--yellow">
+      <div class="marquee__track marquee__track--reverse">
+        <div class="marquee__group">
+          <span><b>#</b>Change</span><span><i
+              class="fa-solid fa-heart"></i>Impact</span><span><b>#</b>Support</span><span><i
+              class="fa-solid fa-heart"></i>Together</span><span>Hope</span>
+          <span><b>#</b>Change</span><span><i
+              class="fa-solid fa-heart"></i>Impact</span><span><b>#</b>Support</span><span><i
+              class="fa-solid fa-heart"></i>Together</span><span>Hope</span>
+        </div>
+        <div class="marquee__group" aria-hidden="true">
+          <span><b>#</b>Change</span><span><i
+              class="fa-solid fa-heart"></i>Impact</span><span><b>#</b>Support</span><span><i
+              class="fa-solid fa-heart"></i>Together</span><span>Hope</span>
+          <span><b>#</b>Change</span><span><i
+              class="fa-solid fa-heart"></i>Impact</span><span><b>#</b>Support</span><span><i
+              class="fa-solid fa-heart"></i>Together</span><span>Hope</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer" id="contact">
+    <div class="container footer__grid">
+      <div class="footer__about fade-up">
+        <img src="https://sienna-hyena-231903.hostingersite.com/wp-content/uploads/2026/03/cropped-angelZapp-LOGO-1.png"
+          alt="AngelzApp" class="footer__logo" />
+        <p>At AngelzApp, compassion meets innovation to tackle the growing challenge of social isolation. We believe
+          loneliness isn't just emotional — it impacts mental and physical health. Our mission is to restore human
+          connection and help lives heal through meaningful bonds.</p>
+      </div>
+
+      <div class="footer__col footer__pages fade-up" data-delay="100">
+        <h4>Pages:</h4>
+        <ul>
+          <li><a href="#about">About us</a></li>
+          <li><a href="#how">How It Works</a></li>
+          <li><a href="#community">Join Our Community</a></li>
+          <li><a href="#leaderboard">Leader Board</a></li>
+          <li><a href="#reviews">Reviews</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col footer__contact fade-up" data-delay="200">
+        <h4>Contact:</h4>
+        <div class="footer__contact-list">
+          <a href="mailto:support@angelzapp.com"><i class="fa-solid fa-envelope"></i> support@angelzapp.com</a>
+          <a href="https://www.angelzapp.com" target="_blank"><i class="fa-solid fa-globe"></i> www.angelzapp.com</a>
+        </div>
+      </div>
+
+      <div class="footer__col footer__cta fade-up" data-delay="300">
+        <h4>Ready to Connect?</h4>
+        <p>Join AngelzApp and help someone feel less alone today. Together, we're making kindness contagious.</p>
+        <a href="https://www.angelzapp.com/webapp" class="btn btn--orange btn--sm">Visit our App</a>
+        <a href="#donate" class="btn btn--orange btn--sm">Donate Now</a>
+      </div>
+    </div>
+
+    <div class="container footer__bottom">
+      <p>© Copyright 2025 - AngelzApp.</p>
+      <div class="socials">
+        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
   </footer>
+
+  <script src="js/script.js"></script>
 </body>
+
 </html>
