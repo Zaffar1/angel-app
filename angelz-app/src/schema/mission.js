@@ -1,5 +1,6 @@
 import * as yup from "yup";
 import { isStartBeforeEnd } from "../utils/dateUtils";
+import { WORK_TYPE_VALUES } from "../constant/WORK_TYPES";
 import i18n from "../i18n";
 
 export const createMissionSchema = yup.object().shape({
@@ -40,9 +41,9 @@ export const createMissionSchema = yup.object().shape({
     .nullable(),
   work_type: yup
     .string()
-    .transform((val, orig) => (orig === "" || val === "" ? null : val))
-    .oneOf(["tutor", "staff", "cleaning", "watchman"], () => i18n.t("mission:validation.validWorkType"))
-    .nullable(),
+    .transform((val, orig) => (orig === "" || val === "" || orig == null ? undefined : val))
+    .oneOf(WORK_TYPE_VALUES, () => i18n.t("mission:validation.validWorkType"))
+    .required(() => i18n.t("mission:validation.workTypeRequired")),
   mission_type: yup
     .string()
     .transform((val, orig) => (orig === "" || val === "" ? null : val))
@@ -116,9 +117,9 @@ export const editMissionSchema = yup.object({
     .nullable(),
   work_type: yup
     .string()
-    .transform((val, orig) => (orig === "" || val === "" ? null : val))
-    .oneOf(["tutor", "staff", "cleaning", "watchman"], () => i18n.t("mission:validation.validWorkType"))
-    .nullable(),
+    .transform((val, orig) => (orig === "" || val === "" || orig == null ? undefined : val))
+    .oneOf(WORK_TYPE_VALUES, () => i18n.t("mission:validation.validWorkType"))
+    .required(() => i18n.t("mission:validation.workTypeRequired")),
   mission_type: yup
     .string()
     .transform((val, orig) => (orig === "" || val === "" ? null : val))

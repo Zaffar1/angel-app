@@ -12,7 +12,7 @@ const s3 = new AWS.S3({
  * Upload file to S3 and return the public URL
  */
 exports.uploadToS3 = async (file) => {
-  const fileContent = fs.readFileSync(file.path);
+  const fileContent = file.buffer || fs.readFileSync(file.path);
   const fileName = `${Date.now()}-${file.originalname}`;
 
   const params = {

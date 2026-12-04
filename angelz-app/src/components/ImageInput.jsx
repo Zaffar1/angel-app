@@ -1,15 +1,26 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import useLocale from "../hooks/useLocale";
 import { FaCamera } from "react-icons/fa";
 import { getImageUrl } from "../utils/getImageUrl";
+import { compressImageFile } from "../utils/compressImage";
 
 export function ImageInput({ label, value, onChange, error, size = "avatar" }) {
   const { t } = useLocale("shared");
   const fileRef = useRef();
+  const [compressing, setCompressing] = useState(false);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) onChange(file);
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setCompressing(true);
+    try {
+      const processed = await compressImageFile(file);
+      onChange(processed);
+    } finally {
+      setCompressing(false);
+    }
   };
 
   const handleClick = () => fileRef.current.click();
@@ -59,6 +70,12 @@ export function ImageInput({ label, value, onChange, error, size = "avatar" }) {
           >
             <FaCamera className="text-white" size={isFull ? 18 : 12} />
           </span>
+        )}
+
+        {compressing && (
+          <div className="absolute inset-0 bg-black/35 flex items-center justify-center rounded-2xl">
+            <span className="h-6 w-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          </div>
         )}
       </div>
 

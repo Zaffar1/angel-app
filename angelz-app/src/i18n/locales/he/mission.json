@@ -60,10 +60,15 @@
     "selectWorkTypeCreate": "בחירת סוג עבודה",
     "selectWorkTypeEdit": "בחירת סוג עבודה",
     "workTypes": {
-      "tutor": "הוראה",
-      "staff": "צוות",
-      "cleaning": "ניקיון",
-      "watchman": "שמירה"
+      "elderly_care_assistance": "טיפול וסיוע לקשישים",
+      "companionship_social_support": "חברותא ותמיכה חברתית",
+      "medical_health_assistance": "סיוע רפואי ובריאותי",
+      "food_distribution_serving": "חלוקת והגשת מזון",
+      "clothing_essential_donations": "תרומת ביגוד וציוד חיוני",
+      "educational_skill_activities": "פעילויות חינוך ומיומנויות",
+      "hygiene_personal_care": "היגיינה וטיפול אישי",
+      "cleaning_maintenance": "ניקיון ותחזוקה",
+      "home_improvement_repairs": "שיפור הבית ותיקונים"
     },
     "points": "נקודות",
     "pointsPlaceholder": "הזינו נקודות",
@@ -122,6 +127,7 @@
     "endRequired": "יש להזין שעת סיום",
     "endAfterStart": "שעת הסיום חייבת להיות אחרי שעת ההתחלה",
     "validDistance": "יש לבחור טווח תקין",
+    "workTypeRequired": "יש לבחור סוג עבודה",
     "validWorkType": "יש לבחור סוג עבודה תקין",
     "validMissionType": "יש לבחור סוג משימה תקין",
     "volunteerNumber": "מספר המתנדבים חייב להיות מספר",

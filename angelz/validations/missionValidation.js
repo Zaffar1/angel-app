@@ -24,8 +24,23 @@ exports.missionValidation = Joi.object({
     .optional(),
 
   work_type: Joi.string()
-    .valid('tutor', 'staff', 'cleaning', 'watchman')
-    .optional(),
+    .valid(
+      'elderly_care_assistance',
+      'companionship_social_support',
+      'medical_health_assistance',
+      'food_distribution_serving',
+      'clothing_essential_donations',
+      'educational_skill_activities',
+      'hygiene_personal_care',
+      'cleaning_maintenance',
+      'home_improvement_repairs'
+    )
+    .required()
+    .messages({
+      'any.required': 'Work type is required',
+      'any.only': 'Select a valid work type',
+      'string.empty': 'Work type is required',
+    }),
 
   
   // vol_required: Joi.number().optional(),

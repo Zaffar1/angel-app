@@ -48,15 +48,9 @@ exports.createPost = async (payload, files, userId) => {
   let imagePath = null;
 
   if (imageFile) {
-    if (process.env.STORAGE_TYPE === 's3') {
-      // Upload to S3 and get public URL
-      imagePath = await uploadToS3(imageFile);
-    } else {
-      // Local storage — make path web-accessible
-      // Convert full local path to relative web path
-      const relativePath = imageFile.path.split('uploads')[1]; // e.g. /posts/images/filename.jpg
-      imagePath = `/uploads${relativePath.replace(/\\/g, '/')}`; // replace \ with / on Windows
-    }
+    // Store local /uploads path (never require external S3 bucket)
+    const relativePath = imageFile.path.split('uploads')[1]; // e.g. /posts/images/filename.jpg
+    imagePath = `/uploads${relativePath.replace(/\\/g, '/')}`; // replace \ with / on Windows
   }
 
   const post = await Post.create({

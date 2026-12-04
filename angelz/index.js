@@ -21,6 +21,12 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const missionScheduler = require('./cron/missionScheduler');
 const volunteerGroupRoutes = require('./routes/volunteerGroupRoutes');
 const { extractRequestTimeZone } = require('./utils/datetime');
+const {
+  getExternalUploadDir,
+  serveUploadedMedia,
+  syncLocalUploadsToDatabase,
+} = require('./utils/mediaStorage');
+const { checkMissionWorkTypeColumn } = require('./models/Mission');
 
 const app = express();
 
@@ -76,7 +82,19 @@ app.use((req, res, next) => {
 // DATABASE & SCHEDULER
 // ==========================================
 
-connectDB();
+connectDB()
+  .then(async (pool) => {
+    await checkMissionWorkTypeColumn(pool);
+    return syncLocalUploadsToDatabase();
+  })
+  .then((res) => {
+    if (res?.synced > 0) {
+      console.log(`✅ Backed up ${res.synced} local upload(s) into persistent media storage.`);
+    }
+  })
+  .catch((err) => {
+    console.warn('⚠️ Startup setup warning:', err.message);
+  });
 missionScheduler.start();
 
 // ==========================================
@@ -130,10 +148,17 @@ app.use('/api', (req, res) => {
 // UPLOADS
 // ==========================================
 
+const externalUploadDir = getExternalUploadDir();
+if (externalUploadDir) {
+  app.use('/uploads', express.static(externalUploadDir));
+}
+
 app.use(
   '/uploads',
   express.static(path.join(__dirname, 'uploads'))
 );
+
+app.use('/uploads', serveUploadedMedia);
 
 app.use('/uploads', (req, res) => {
   res.status(404).end();

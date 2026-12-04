@@ -17,6 +17,7 @@ const {
   formatInTimeZone,
   resolveTimeZone,
 } = require('../utils/datetime');
+const { deleteMediaFile } = require('../utils/mediaStorage');
 
 exports.createMission = async (missionData, files, organizationId) => {
   const lat = missionData.lat ? parseFloat(missionData.lat) : null;
@@ -2794,13 +2795,21 @@ exports.updateMission = async (missionId, missionData, files) => {
     file: filePath || existing.file,
   });
 
+  if (affectedRows > 0 && filePath && existing.file && filePath !== existing.file) {
+    await deleteMediaFile(existing.file);
+  }
+
   return affectedRows > 0;
 };
 
 exports.deleteMission = async (missionId, organizationId) => {
+  const existing = await missionModel.findById(missionId);
   const affectedRows = await missionModel.deleteMission(missionId, organizationId);
   if (affectedRows === 0) {
     throw { type: "not_found", message: "Mission not found" };
+  }
+  if (existing?.file) {
+    await deleteMediaFile(existing.file);
   }
   return true;
 };

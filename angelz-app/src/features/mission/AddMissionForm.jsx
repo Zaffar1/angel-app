@@ -15,6 +15,7 @@ import {
 } from "react-icons/fa";
 import { IoPaperPlaneSharp } from "react-icons/io5";
 import useLocale from "../../hooks/useLocale";
+import { WORK_TYPE_OPTIONS } from "../../constant/WORK_TYPES";
 
 export default function AddMissionForm() {
   const { t } = useLocale("mission");
@@ -195,10 +196,11 @@ export default function AddMissionForm() {
             className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
           >
             <option value="">{t("form.selectWorkTypeCreate")}</option>
-            <option value="tutor">{t("form.workTypes.tutor")}</option>
-            <option value="staff">{t("form.workTypes.staff")}</option>
-            <option value="cleaning">{t("form.workTypes.cleaning")}</option>
-            <option value="watchman">{t("form.workTypes.watchman")}</option>
+            {WORK_TYPE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {t(opt.labelKey)}
+              </option>
+            ))}
           </select>
           {errors.work_type && (
             <p className="text-sm mt-1 text-red-500">{errors.work_type.message}</p>

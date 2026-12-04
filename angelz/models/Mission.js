@@ -30,6 +30,58 @@ async function checkMissionTimezoneColumn(pool) {
 
 exports.checkMissionTimezoneColumn = checkMissionTimezoneColumn;
 
+const WORK_TYPE_ENUM_VALUES = [
+  'elderly_care_assistance',
+  'companionship_social_support',
+  'medical_health_assistance',
+  'food_distribution_serving',
+  'clothing_essential_donations',
+  'educational_skill_activities',
+  'hygiene_personal_care',
+  'cleaning_maintenance',
+  'home_improvement_repairs',
+];
+
+let hasExpandedWorkTypeCol = null;
+async function checkMissionWorkTypeColumn(pool) {
+  if (hasExpandedWorkTypeCol !== null) return hasExpandedWorkTypeCol;
+  try {
+    const [cols] = await pool.query("SHOW COLUMNS FROM missions LIKE 'work_type'");
+    const colType = String(cols[0]?.Type || '').toLowerCase();
+    const expectedEnum = `enum(${WORK_TYPE_ENUM_VALUES.map((v) => `'${v}'`).join(',')})`;
+
+    if (colType === expectedEnum) {
+      hasExpandedWorkTypeCol = true;
+      return true;
+    }
+
+    // Temporarily widen to VARCHAR if still on an older ENUM so cleanup never fails
+    if (colType.startsWith('enum(')) {
+      await pool.query("ALTER TABLE missions MODIFY COLUMN work_type VARCHAR(100) NULL DEFAULT NULL");
+    }
+
+    // Remove legacy values not in the 9-option ENUM so MODIFY COLUMN succeeds in strict mode
+    const placeholders = WORK_TYPE_ENUM_VALUES.map(() => '?').join(', ');
+    await pool.query(
+      `UPDATE missions SET work_type = NULL WHERE work_type IS NOT NULL AND work_type NOT IN (${placeholders})`,
+      WORK_TYPE_ENUM_VALUES
+    );
+
+    const enumSqlList = WORK_TYPE_ENUM_VALUES.map((v) => `'${v}'`).join(', ');
+    await pool.query(
+      `ALTER TABLE missions MODIFY COLUMN work_type ENUM(${enumSqlList}) NULL DEFAULT NULL`
+    );
+
+    hasExpandedWorkTypeCol = true;
+  } catch (err) {
+    console.warn('Warning: could not migrate missions.work_type ENUM:', err.message);
+    hasExpandedWorkTypeCol = false;
+  }
+  return hasExpandedWorkTypeCol;
+}
+
+exports.checkMissionWorkTypeColumn = checkMissionWorkTypeColumn;
+
 exports.findByNameAndOrg = async (name, organizationId) => {
   const pool = await connectDB();
   const [rows] = await pool.query(
@@ -42,6 +94,7 @@ exports.findByNameAndOrg = async (name, organizationId) => {
 exports.insertMission = async (missionData) => {
   const pool = await connectDB();
   const hasTzCol = await checkMissionTimezoneColumn(pool);
+  await checkMissionWorkTypeColumn(pool);
   const sourceTz = resolveTimeZone(missionData.timezone);
   const startTime = formatUTCForMySQL(missionData.start_time, sourceTz);
   const endTime = formatUTCForMySQL(missionData.end_time, sourceTz);
@@ -2135,6 +2188,7 @@ exports.addPoints = async (missionId, volunteerId, conn) => {
 exports.updateMission = async (missionId, missionData) => {
   const pool = await connectDB();
   const hasTzCol = await checkMissionTimezoneColumn(pool);
+  await checkMissionWorkTypeColumn(pool);
   const sourceTz = resolveTimeZone(missionData.timezone);
   const startTime = formatUTCForMySQL(missionData.start_time, sourceTz);
   const endTime = formatUTCForMySQL(missionData.end_time, sourceTz);

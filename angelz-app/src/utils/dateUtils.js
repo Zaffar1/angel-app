@@ -234,19 +234,62 @@ export function isStartBeforeEnd(start, end) {
   return true;
 }
 
-// Convert user's local date/time input to standard UTC ISO string ("...Z") for backend storage
+function formatInUserTimeZoneISO(date) {
+  if (!(date instanceof Date) || isNaN(date.getTime())) return "";
+  const timeZone = getUserTimeZone();
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(date);
+
+    const map = {};
+    for (const part of parts) {
+      if (part.type !== "literal") map[part.type] = part.value;
+    }
+    const hour = map.hour === "24" ? "00" : map.hour;
+    const asUtcMs = Date.UTC(
+      Number(map.year),
+      Number(map.month) - 1,
+      Number(map.day),
+      Number(hour),
+      Number(map.minute),
+      Number(map.second)
+    );
+    const baseUtcSecMs = Math.floor(date.getTime() / 1000) * 1000;
+    const offsetMinutes = Math.round((asUtcMs - baseUtcSecMs) / 60000);
+    if (offsetMinutes === 0) {
+      return `${map.year}-${map.month}-${map.day}T${hour}:${map.minute}:${map.second}Z`;
+    }
+    const sign = offsetMinutes >= 0 ? "+" : "-";
+    const absMin = Math.abs(offsetMinutes);
+    const offH = String(Math.floor(absMin / 60)).padStart(2, "0");
+    const offM = String(absMin % 60).padStart(2, "0");
+    return `${map.year}-${map.month}-${map.day}T${hour}:${map.minute}:${map.second}${sign}${offH}:${offM}`;
+  } catch {
+    return date.toISOString();
+  }
+}
+
+// Convert user's local date/time input into an ISO 8601 string with their browser's local time & timezone offset
 export function toLocalISOString(dateStr) {
   if (!dateStr) return "";
   if (dateStr instanceof Date) {
-    return isNaN(dateStr.getTime()) ? "" : dateStr.toISOString();
+    return formatInUserTimeZoneISO(dateStr);
   }
   let safeStr = String(dateStr).trim();
   if (!safeStr) return "";
 
-  // If already an ISO string with Z or offset, preserve as standard UTC ISO
+  // If already an ISO string with Z or offset, format cleanly in user's timezone
   if (safeStr.endsWith("Z") || /[+-]\d{2}:?\d{2}$/.test(safeStr)) {
     const d = new Date(safeStr);
-    return isNaN(d.getTime()) ? "" : d.toISOString();
+    return isNaN(d.getTime()) ? "" : formatInUserTimeZoneISO(d);
   }
 
   // Date only: "YYYY-MM-DD" -> return normalized without local timezone shift
@@ -254,7 +297,7 @@ export function toLocalISOString(dateStr) {
     return safeStr;
   }
 
-  // Local datetime from DateTimePicker: "YYYY-MM-DDTHH:mm" -> interpret in browser local timezone -> UTC ISO
+  // Local datetime from DateTimePicker: "YYYY-MM-DDTHH:mm" -> interpret in browser local timezone
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(safeStr)) {
     safeStr += ":00";
   }
@@ -270,11 +313,11 @@ export function toLocalISOString(dateStr) {
       Number(min),
       Number(sec)
     );
-    return isNaN(localDate.getTime()) ? "" : localDate.toISOString();
+    return formatInUserTimeZoneISO(localDate);
   }
 
   const parsed = parseDate(safeStr);
-  return parsed && !isNaN(parsed.getTime()) ? parsed.toISOString() : "";
+  return parsed && !isNaN(parsed.getTime()) ? formatInUserTimeZoneISO(parsed) : "";
 }
 
 // Convert UTC server timestamp into user's detected timezone as "YYYY-MM-DDTHH:mm" for pickers

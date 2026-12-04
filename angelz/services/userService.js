@@ -9,6 +9,7 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const sendEmail = require("../utils/email");
 const { resetPasswordTemplate } = require("../utils/emailTemplates/resetPasswordTemplate");
+const { deleteMediaFile } = require("../utils/mediaStorage");
 
 exports.registerUser = async (data) => {
   const existing = await userModel.findByEmail(data.email);
@@ -79,6 +80,9 @@ exports.editProfile = async (userId, data) => {
   // Update base user table
   if (Object.keys(userFields).length > 0) {
     await userModel.updateUser(userId, userFields);
+    if (userFields.image && existingUser.image && userFields.image !== existingUser.image) {
+      await deleteMediaFile(existingUser.image);
+    }
   }
 
   if (existingUser.type === "volunteer") {
@@ -220,8 +224,12 @@ exports.getUserProfile = async (userId) => {
 
 
 exports.deleteUser = async (userId) => {
+  const existingUser = await userModel.findById(userId);
   const deleted = await userModel.deleteUser(userId);
   if (!deleted) throw new Error("User not found");
+  if (existingUser?.image) {
+    await deleteMediaFile(existingUser.image);
+  }
   return { message: "User deleted successfully" };
 };
 
