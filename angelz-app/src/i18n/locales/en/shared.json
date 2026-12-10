@@ -37,5 +37,14 @@
   },
   "map": {
     "searchPlaceholder": "Search Location....."
+  },
+  "error": {
+    "title": "Unable to Load Content",
+    "defaultMessage": "Something went wrong while loading this page. Please try again.",
+    "retry": "Try Again",
+    "goBack": "Go Back",
+    "orgProfileTitle": "Complete Your Organization Profile",
+    "orgProfileMessage": "Your organization profile has not been set up yet. Complete your profile to create and manage missions.",
+    "completeProfile": "Complete Profile"
   }
 }

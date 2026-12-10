@@ -185,7 +185,6 @@ export default function GroupVolunteersList() {
                 <InputField
                   label={t("list.invite.email")}
                   type="email"
-                  dir="ltr"
                   placeholder={t("list.invite.emailPlaceholder")}
                   {...registerInvite("email")}
                   error={inviteErrors.email?.message}

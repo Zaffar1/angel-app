@@ -6,15 +6,16 @@ const { sendInvitationEmail } = require('./emailService');
 const notificationModel = require('../models/notificationModel');
 const { notifyUser } = require('./socket');
 const missionModel = require('../models/Mission');
+const userModel = require('../models/userModel');
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
 /**
  * Sign a JWT token for a user.
  */
-function signToken(user) {
+function signToken(user, loginMethod = 'local') {
   return jwt.sign(
-    { id: user.id, email: user.email, type: user.type, role: user.role },
+    { id: user.id, email: user.email, type: user.type, role: user.role, login_method: loginMethod },
     process.env.JWT_SECRET,
     { expiresIn: '7d' }
   );
@@ -66,18 +67,20 @@ exports.registerGroup = async (data) => {
   );
 
   const user = rows[0];
-  const token = signToken(user);
+  const token = signToken(user, 'local');
 
-  return { user, token };
+  return { user: userModel.formatUserAuthFlags(user, 'local'), token };
 };
 
 // ─── Login Volunteer Group ────────────────────────────────────────────────────
 
 exports.loginGroup = async (email, password) => {
   const pool = await connectDB();
+  const hasAuthCols = await userModel.checkUserAuthColumns(pool);
+  const authSelect = hasAuthCols ? ', auth_provider, google_id, has_password' : '';
 
   const [rows] = await pool.query(
-    'SELECT id, name, email, password, type, role, status FROM users WHERE email = ?',
+    `SELECT id, name, email, password, type, role, status${authSelect} FROM users WHERE email = ?`,
     [email]
   );
 
@@ -95,6 +98,20 @@ exports.loginGroup = async (email, password) => {
     throw err;
   }
 
+  const hasPassword =
+    Boolean(user.password) &&
+    (user.has_password === undefined || user.has_password === null
+      ? true
+      : Boolean(Number(user.has_password)));
+
+  if (!hasPassword) {
+    const err = new Error(
+      'This account uses Google Sign-In and does not have a password yet. Sign in with Google, or use Forgot Password to set one.'
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+
   const validPass = await bcrypt.compare(password, user.password);
   if (!validPass) {
     const err = new Error('Invalid password');
@@ -102,8 +119,8 @@ exports.loginGroup = async (email, password) => {
     throw err;
   }
 
-  const { password: _, ...userSafe } = user;
-  const token = signToken(userSafe);
+  const userSafe = userModel.formatUserAuthFlags(user, 'local');
+  const token = signToken(userSafe, 'local');
 
   return { token, user: userSafe };
 };

@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { registerUser, loginUser, forgotPassword, resetPassword,  editProfile, userProfile, userDelete, changePassword } = require('../controllers/userController');
+const { registerUser, loginUser, getGoogleConfig, googleLogin, forgotPassword, resetPassword,  editProfile, userProfile, userDelete, changePassword } = require('../controllers/userController');
 const { auth, validateEditProfile } = require('../middleware/authMiddleware');
 const { getMyOrganization } = require('../controllers/organizationController');
 // const { registerValidation } = require('../validations/userValidation');
@@ -22,6 +22,8 @@ const upload = getUploadMiddleware('users');
 
 router.post('/register', registerUser);
 router.post('/login', loginUser);
+router.get('/google-config', getGoogleConfig);
+router.post('/google-login', googleLogin);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
 router.put('/edit-profile', auth, upload.single("image"), validateEditProfile, editProfile);

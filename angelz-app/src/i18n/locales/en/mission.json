@@ -59,6 +59,10 @@
     "workType": "Work type",
     "selectWorkTypeCreate": "Select Work type",
     "selectWorkTypeEdit": "Select Work type",
+    "customWorkTypeOption": "+ Other (Add custom work type)",
+    "customWorkTypeLabel": "Custom work type",
+    "customWorkTypePlaceholder": "Enter custom work type",
+    "chooseFromList": "Choose from list",
     "workTypes": {
       "elderly_care_assistance": "Elderly Care & Assistance",
       "companionship_social_support": "Companionship & Social Support",
@@ -128,6 +132,7 @@
     "endAfterStart": "End time must be after start time",
     "validDistance": "Select a valid distance",
     "workTypeRequired": "Work type is required",
+    "workTypeMax": "Work type must be 150 characters or less",
     "validWorkType": "Select a valid work type",
     "validMissionType": "Select a valid mission type",
     "volunteerNumber": "Volunteer count must be a number",

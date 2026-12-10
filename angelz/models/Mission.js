@@ -46,41 +46,42 @@ let hasExpandedWorkTypeCol = null;
 async function checkMissionWorkTypeColumn(pool) {
   if (hasExpandedWorkTypeCol !== null) return hasExpandedWorkTypeCol;
   try {
-    const [cols] = await pool.query("SHOW COLUMNS FROM missions LIKE 'work_type'");
+    const db = pool || (await connectDB());
+    const [cols] = await db.query("SHOW COLUMNS FROM missions LIKE 'work_type'");
     const colType = String(cols[0]?.Type || '').toLowerCase();
-    const expectedEnum = `enum(${WORK_TYPE_ENUM_VALUES.map((v) => `'${v}'`).join(',')})`;
 
-    if (colType === expectedEnum) {
+    // Already VARCHAR(150+) — supports both default keys and custom manual work types
+    const varcharMatch = colType.match(/^varchar\((\d+)\)/);
+    if (varcharMatch && Number(varcharMatch[1]) >= 150) {
       hasExpandedWorkTypeCol = true;
       return true;
     }
 
-    // Temporarily widen to VARCHAR if still on an older ENUM so cleanup never fails
-    if (colType.startsWith('enum(')) {
-      await pool.query("ALTER TABLE missions MODIFY COLUMN work_type VARCHAR(100) NULL DEFAULT NULL");
-    }
-
-    // Remove legacy values not in the 9-option ENUM so MODIFY COLUMN succeeds in strict mode
-    const placeholders = WORK_TYPE_ENUM_VALUES.map(() => '?').join(', ');
-    await pool.query(
-      `UPDATE missions SET work_type = NULL WHERE work_type IS NOT NULL AND work_type NOT IN (${placeholders})`,
-      WORK_TYPE_ENUM_VALUES
-    );
-
-    const enumSqlList = WORK_TYPE_ENUM_VALUES.map((v) => `'${v}'`).join(', ');
-    await pool.query(
-      `ALTER TABLE missions MODIFY COLUMN work_type ENUM(${enumSqlList}) NULL DEFAULT NULL`
-    );
-
+    await db.query("ALTER TABLE missions MODIFY COLUMN work_type VARCHAR(150) NULL DEFAULT NULL");
     hasExpandedWorkTypeCol = true;
   } catch (err) {
-    console.warn('Warning: could not migrate missions.work_type ENUM:', err.message);
+    console.warn('Warning: could not migrate missions.work_type to VARCHAR(150):', err.message);
     hasExpandedWorkTypeCol = false;
   }
   return hasExpandedWorkTypeCol;
 }
 
 exports.checkMissionWorkTypeColumn = checkMissionWorkTypeColumn;
+
+exports.getCustomWorkTypes = async () => {
+  const pool = await connectDB();
+  await checkMissionWorkTypeColumn(pool);
+  const [rows] = await pool.query(
+    `SELECT DISTINCT TRIM(work_type) AS work_type
+     FROM missions
+     WHERE work_type IS NOT NULL AND TRIM(work_type) != ''
+     ORDER BY work_type ASC`
+  );
+  const defaultSet = new Set(WORK_TYPE_ENUM_VALUES);
+  return rows
+    .map((r) => String(r.work_type || '').trim())
+    .filter((v) => v && !defaultSet.has(v));
+};
 
 exports.findByNameAndOrg = async (name, organizationId) => {
   const pool = await connectDB();
@@ -115,7 +116,7 @@ exports.insertMission = async (missionData) => {
     endTime,
     missionData.file || null,
     missionData.relevant_distance || null,
-    missionData.work_type || null,
+    missionData.work_type ? String(missionData.work_type).trim() : null,
     missionData.organization_id,
     "open",
     missionData.mission_type || null,
@@ -2203,7 +2204,7 @@ exports.updateMission = async (missionId, missionData) => {
     endTime,
     missionData.file || null,
     missionData.relevant_distance || null,
-    missionData.work_type || null,
+    missionData.work_type ? String(missionData.work_type).trim() : null,
     missionData.mission_type || null,
     missionData.volunteer_required || null,
     missionData.points || null,

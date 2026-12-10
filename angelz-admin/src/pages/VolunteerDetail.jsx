@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link, useLocation } from "react-router-dom";
 import API from "../utils/Config";
 import Loader from "../component/Loader";
+import AuthProviderBadge from "../component/AuthProviderBadge";
 import classNames from "classnames";
 import { getStatusClass, formatStatus } from "../utils/missionStatusUtils";
 import { formatDateTime } from "../utils/dateUtils";
@@ -432,6 +433,7 @@ const VolunteerDetail = () => {
                 </h1>
                 {getStatusBadge(volunteer.status)}
                 {getApprovalBadge(volunteer.isApproved || volunteer.status)}
+                <AuthProviderBadge account={volunteer} />
               </div>
 
               <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-gray-500 pt-1">

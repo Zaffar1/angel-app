@@ -5,6 +5,7 @@ import useLocale from "../../hooks/useLocale";
 import useUserProfile from "../../hooks/useUserProfile";
 import { getImageUrl } from "../../utils/getImageUrl";
 import Loader from "../../components/Loader";
+import GoogleAccountBadge from "../../components/GoogleAccountBadge";
 import { PhoneNumberDisplay } from "../../components/PhoneNumberDisplay";
 import MapComponent from "../../components/MapComponent";
 
@@ -40,9 +41,12 @@ export default function VolunteerGroupDetail() {
             className="w-32 h-32 rounded-full border-4 border-white shadow-lg object-cover bg-white"
           />
           <div className="flex-1 text-center md:text-start space-y-1">
-            <span className="bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded-full font-semibold uppercase tracking-wider">
-              {t("common.volunteerGroup")}
-            </span>
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <span className="bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded-full font-semibold uppercase tracking-wider">
+                {t("common.volunteerGroup")}
+              </span>
+              <GoogleAccountBadge user={user} />
+            </div>
             <h1 className="text-3xl font-bold text-gray-800">{user.name}</h1>
             <p className="text-gray-500 flex items-center justify-center md:justify-start gap-1">
               <FaMapPin className="text-blue-500" />

@@ -5,6 +5,7 @@ import { FaMapPin, FaPhone, FaEnvelope, FaBuilding, FaUsers, FaTrophy, FaChevron
 import { useGetVolunteerGroupDetail, useGetVolunteerGroupVolunteers } from "../../api/volunteer";
 import { getImageUrl } from "../../utils/getImageUrl";
 import Loader from "../../components/Loader";
+import ErrorState from "../../components/ErrorState";
 import { PhoneNumberDisplay } from "../../components/PhoneNumberDisplay";
 import MapComponent from "../../components/MapComponent";
 
@@ -13,7 +14,7 @@ export default function VolunteerGroupDetailForOrg() {
   const navigate = useNavigate();
   const { t } = useLocale("volunteerGroup");
 
-  const { data: group, isLoading: groupLoading, isError: groupError } = useGetVolunteerGroupDetail(id);
+  const { data: group, isLoading: groupLoading, isError: groupError, refetch: refetchGroup } = useGetVolunteerGroupDetail(id);
   const { data: members, isLoading: membersLoading, isError: membersError } = useGetVolunteerGroupVolunteers(id);
 
   if (groupLoading || membersLoading) {
@@ -22,13 +23,11 @@ export default function VolunteerGroupDetailForOrg() {
 
   if (groupError || !group) {
     return (
-      <div className="max-w-4xl mx-auto my-12 text-center p-8 bg-red-50 rounded-2xl border border-red-200">
-        <h3 className="text-xl font-bold text-red-700">{t("org.errorTitle")}</h3>
-        <p className="text-red-500 mt-2">{t("org.errorMessage")}</p>
-        <button onClick={() => navigate(-1)} className="mt-4 px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-full cursor-pointer">
-          {t("common.goBack")}
-        </button>
-      </div>
+      <ErrorState
+        title={t("org.errorTitle")}
+        message={t("org.errorMessage")}
+        onRetry={refetchGroup}
+      />
     );
   }
 

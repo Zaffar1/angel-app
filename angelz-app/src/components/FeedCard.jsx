@@ -3,6 +3,7 @@ import { useAllFeeds } from "../api/mission";
 import { useCallback, useState } from "react";
 import useLocale from "../hooks/useLocale";
 import Loader from "./Loader";
+import ErrorState, { getErrorMessage } from "./ErrorState";
 import FeedCardComponent from "./FeedCardComponent";
 
 export default function Feed() {
@@ -29,9 +30,10 @@ export default function Feed() {
 
     if (isError)
         return (
-            <p className="text-center py-10 text-red-500">
-                {t("missionsFailed", { message: error?.response?.data?.message || error.message })}
-            </p>
+            <ErrorState
+                message={t("missionsFailed", { message: getErrorMessage(error) })}
+                onRetry={refetch}
+            />
         );
 
     return (

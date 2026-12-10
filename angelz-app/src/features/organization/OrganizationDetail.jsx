@@ -18,6 +18,7 @@ import { getOrganizationTypeLabel } from "../../constant/ORGANIZATION_TYPE";
 import { formatDate } from "../../utils/dateUtils";
 import { getImageUrl } from "../../utils/getImageUrl";
 import Loader from "../../components/Loader";
+import GoogleAccountBadge from "../../components/GoogleAccountBadge";
 import MissionCard from "../../components/mission/missionCard";
 import { PhoneNumberDisplay } from "../../components/PhoneNumberDisplay";
 import MapComponent from "../../components/MapComponent";
@@ -195,12 +196,15 @@ const OrganizationDetail = () => {
           </div>
 
           <div className="absolute bottom-3 inset-x-0 flex flex-wrap items-center justify-between gap-2 px-4 text-white">
+          <div className="flex flex-wrap items-center gap-3">
             <div>
-              <h2 className="text-lg font-semibold">
-                {organization.company_name || t("detail.organizationName")}
+              <h2 className="text-lg font-semibold flex flex-wrap items-center gap-2">
+                <span>{organization.company_name || t("detail.organizationName")}</span>
+                {!id && <GoogleAccountBadge user={organization} />}
               </h2>
               <p className="text-sm opacity-90">{organization.city || t("detail.cityUnknown")}</p>
             </div>
+          </div>
             <div className="flex items-center gap-4">
               {user?.type === "volunteer_group" && (
                 <button

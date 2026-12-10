@@ -70,3 +70,15 @@ textarea:disabled,
 .cursor-not-allowed {
     cursor: not-allowed;
 }
+
+/* Align all form field text and placeholders cleanly to the start edge in RTL (Hebrew) forms */
+html[dir="rtl"] input:not([type="checkbox"]):not([type="radio"]):not([readOnly]):not([readonly]),
+html[dir="rtl"] textarea:not([readOnly]):not([readonly]),
+html[dir="rtl"] select {
+    text-align: right;
+}
+
+html[dir="rtl"] input::placeholder,
+html[dir="rtl"] textarea::placeholder {
+    text-align: right;
+}

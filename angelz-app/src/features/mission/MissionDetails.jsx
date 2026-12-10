@@ -205,7 +205,7 @@ export default function MissionDetails() {
 
     if (isError)
         return (
-            <ErrorText message={error?.response?.data?.message || error?.message} />
+            <ErrorText message={error?.response?.data?.message || error?.message} onRetry={refetch} />
         );
 
     if (!mission) return null;

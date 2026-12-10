@@ -86,7 +86,7 @@ exports.getVolunteerData = async (volunteerId) => {
   const user = await userModel.getProfileById(volunteerId);
   if (!user || user.type !== "volunteer") throw new Error("Volunteer not found");
 
-  const { password, ...userSafe } = user;
+  const userSafe = userModel.formatUserAuthFlags(user);
 
   const volDetails = await Leaderboard.volDetails(user.id);
   if (volDetails) {

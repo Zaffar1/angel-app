@@ -34,7 +34,6 @@ export default function ForgotPassword() {
                         <InputField
                             label={t("forgotPassword.email")}
                             placeholder={t("forgotPassword.emailPlaceholder")}
-                            dir="ltr"
                             {...register("email")}
                             error={errors.email?.message}
                         />

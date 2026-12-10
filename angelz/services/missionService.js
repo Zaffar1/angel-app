@@ -3053,6 +3053,10 @@ exports.addCheckIn = async (
 
 
 
+exports.getCustomWorkTypes = async () => {
+  return await missionModel.getCustomWorkTypes();
+};
+
 exports.updateCheckOut = async (checkInId, checkOutTime, pointsEarned, userTimezone = 'UTC') => {
   try {
     const pool = await connectDB();

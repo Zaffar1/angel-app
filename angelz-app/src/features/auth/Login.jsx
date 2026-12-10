@@ -29,7 +29,6 @@ export default function Login() {
                         <InputField
                             label={t("login.email")}
                             placeholder={t("login.email")}
-                            dir="ltr"
                             {...register("email")}
                             error={errors.email?.message}
                         />
@@ -38,7 +37,6 @@ export default function Login() {
                             label={t("login.password")}
                             type="password"
                             placeholder={t("login.password")}
-                            dir="ltr"
                             {...register("password")}
                             error={errors.password?.message}
                         />

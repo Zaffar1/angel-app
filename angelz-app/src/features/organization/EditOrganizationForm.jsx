@@ -110,7 +110,7 @@ export default function EditOrganizationForm() {
                 <InputField label={t("profile.labels.firstName")} {...register("name")} error={errors.name?.message} />
                 <InputField label={t("profile.labels.lastName")} {...register("last_name")} error={errors.last_name?.message} />
                 <InputField label={t("profile.labels.organizationName")} {...register("company_name")} error={errors.company_name?.message} />
-                <InputField label={t("profile.labels.organizationWebsite")} dir="ltr" {...register("organization_website")} error={errors.organization_website?.message} />
+                <InputField label={t("profile.labels.organizationWebsite")} {...register("organization_website")} error={errors.organization_website?.message} />
                 {/* <InputField label="Email" {...register("email")} error={errors.email?.message} disabled={true} /> */}
                 <PhoneInput
                     control={control}

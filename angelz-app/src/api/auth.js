@@ -71,6 +71,35 @@ export function useRegister(options = {}) {
     });
 }
 
+export function useGoogleLogin(options = {}) {
+    const dispatch = useDispatch();
+
+    return useMutation({
+        mutationFn: async (payload) => {
+            const { data } = await api.post("/users/google-login", payload);
+            return data;
+        },
+        onSuccess: (data) => {
+            if (data?.needsType) {
+                options?.onSuccess?.(data);
+                return;
+            }
+            activateAuthSession(dispatch, data);
+            showSuccess(
+                data?.isNewUser
+                    ? i18n.t('auth:toast.registerSuccess')
+                    : i18n.t('auth:toast.loginSuccess')
+            );
+            options?.onSuccess?.(data);
+        },
+        onError: (err) => {
+            const msg = err.response?.data?.message || i18n.t('auth:toast.loginFailed');
+            showError(msg);
+            options?.onError?.(err);
+        },
+    });
+}
+
 export function useUserProfile(enabled = true, options = {}) {
     const dispatch = useDispatch();
     const token = useSelector((s) => s.auth.token);
@@ -141,12 +170,21 @@ export function useResetPassword(options = {}) {
 }
 
 export function useChangePassword(options = {}) {
+    const dispatch = useDispatch();
+    const { token, user } = useSelector((s) => s.auth);
+
     return useMutation({
         mutationFn: async (payload) => {
             const { data } = await api.post("/users/change-password", payload);
             return data;
         },
         onSuccess: (data) => {
+            if (token && user) {
+                const updatedUser = { ...user, has_password: true };
+                queryClient.setQueryData(["userProfile", token], updatedUser);
+                dispatch(setCredentials({ token, user: updatedUser }));
+            }
+            queryClient.invalidateQueries({ queryKey: ["userProfile"] });
             showSuccess(data?.message || i18n.t('auth:toast.changeSuccess'));
             options?.onSuccess?.(data);
         },

@@ -9,6 +9,7 @@ import {
 import useUserProfile from "../../hooks/useUserProfile";
 import { useGetVolunteerDetail } from "../../api/volunteer";
 import Loader from "../../components/Loader";
+import ErrorState, { getErrorMessage } from "../../components/ErrorState";
 
 const VolunteerDetail = () => {
     const { t } = useLocale("volunteer");
@@ -19,6 +20,7 @@ const VolunteerDetail = () => {
         isLoading: volunteerLoading,
         isError,
         error,
+        refetch,
     } = useGetVolunteerDetail(id);
 
     const isViewingOther = Boolean(id);
@@ -29,9 +31,10 @@ const VolunteerDetail = () => {
 
     if (isError)
         return (
-            <div className="min-h-screen flex items-center justify-center text-red-500">
-                {t("profile.failedToLoad", { message: error?.response?.data?.message || error.message })}
-            </div>
+            <ErrorState
+                message={t("profile.failedToLoad", { message: getErrorMessage(error) })}
+                onRetry={refetch}
+            />
         );
 
     if (!volunteer) return null;
@@ -40,7 +43,7 @@ const VolunteerDetail = () => {
         <div className="max-w-7xl mx-auto space-y-6">
             <div className="glass-card p-4 sm:p-6 flex flex-col relative">
                 <VolunteerProfileHeader volunteer={volunteer} />
-                <VolunteerProfileInfo volunteer={volunteer} />
+                <VolunteerProfileInfo volunteer={volunteer} showAuthBadge={!isViewingOther} />
             </div>
             <VolunteerProfileTabs volunteer={volunteer} />
         </div>

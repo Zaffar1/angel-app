@@ -4,6 +4,7 @@ const OrganizationMedia = require('../../models/OrganizationMedia');
 const { default: mongoose } = require('mongoose');
 const connectDB = require('../../config/db');
 const { toUTCISOString } = require('../../utils/datetime');
+const { checkUserAuthColumns } = require('../../models/userModel');
 
 async function getDashboardSummary() {
   const [organizations, volunteers, missions] = await Promise.all([
@@ -241,8 +242,10 @@ async function listUsers({ page = 1, limit = 10, skip = 0, search, sortBy = 'cre
   );
 
   // Fetch paginated users
+  const hasAuthCols = await checkUserAuthColumns(pool);
+  const authSelect = hasAuthCols ? ', auth_provider, has_password' : '';
   const [users] = await pool.query(
-    `SELECT id, name, email, type, status, created_at 
+    `SELECT id, name, email, type, status, created_at${authSelect} 
      FROM users 
      ${where}
      ORDER BY ${sortBy} ${order}
@@ -369,13 +372,15 @@ async function listOrganizations({
   }
 
   // ----- Paginated Query -----
+  const hasAuthCols = await checkUserAuthColumns(pool);
+  const authSelect = hasAuthCols ? ',\n      u.auth_provider,\n      u.has_password' : '';
   const dataQuery = `
     SELECT
       u.id,
       u.name,
       u.email,
       u.type,
-      u.image,
+      u.image${authSelect},
       o.company_name,
       o.description AS company_description,
       o.type AS company_type,
@@ -540,6 +545,8 @@ async function listVolunteerGroups({
   }
 
   // 2. Paginated groups query
+  const hasAuthCols = await checkUserAuthColumns(pool);
+  const groupAuthSelect = hasAuthCols ? ',\n      g.auth_provider,\n      g.has_password' : '';
   const groupsQuery = `
     SELECT 
       g.id,
@@ -553,7 +560,7 @@ async function listVolunteerGroups({
       g.state,
       g.country,
       g.status,
-      g.image,
+      g.image${groupAuthSelect},
       g.created_at,
       g.updated_at,
       COALESCE(SUM(v.points), 0) AS points,
@@ -725,6 +732,8 @@ async function listVolunteerGroups({
 
 async function getVolunteerGroupDetails(groupId) {
   const pool = await connectDB();
+  const hasAuthCols = await checkUserAuthColumns(pool);
+  const groupAuthSelect = hasAuthCols ? ',\n      g.auth_provider,\n      g.has_password' : '';
 
   const [groups] = await pool.query(
     `
@@ -740,7 +749,7 @@ async function getVolunteerGroupDetails(groupId) {
       g.state,
       g.country,
       g.status,
-      g.image,
+      g.image${groupAuthSelect},
       g.created_at,
       g.updated_at,
       COALESCE(SUM(v.points), 0) AS points,

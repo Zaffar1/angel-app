@@ -27,6 +27,7 @@ const {
   syncLocalUploadsToDatabase,
 } = require('./utils/mediaStorage');
 const { checkMissionWorkTypeColumn } = require('./models/Mission');
+const { checkUserAuthColumns } = require('./models/userModel');
 
 const app = express();
 
@@ -85,6 +86,7 @@ app.use((req, res, next) => {
 connectDB()
   .then(async (pool) => {
     await checkMissionWorkTypeColumn(pool);
+    await checkUserAuthColumns(pool);
     return syncLocalUploadsToDatabase();
   })
   .then((res) => {
@@ -246,7 +248,6 @@ io.on('connection', (socket) => {
 //   console.log(`🚀 Server running on port ${PORT}`);
 // });
 
-// this comment for testing
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server running on port ${PORT}`);

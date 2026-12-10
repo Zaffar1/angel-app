@@ -1,16 +1,18 @@
 import useLocale from "../../hooks/useLocale";
 import { useCallback, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import MissionCard from "../../components/mission/missionCard";
 import EditMissionButton from "./actions/EditMissionButton";
 import DeleteMissionButton from "./actions/DeleteMissionButton";
 import { useInfiniteOrganizationMissions } from "../../api/mission";
 import useUserProfile from "../../hooks/useUserProfile";
 import Loader from "../../components/Loader";
+import ErrorState, { getErrorMessage } from "../../components/ErrorState";
 import { PAGE_LIMIT } from "../../constant/PAGE_LIMIT";
 
 const MissionsByOrganization = () => {
     const { t } = useLocale("mission");
+    const navigate = useNavigate();
     const { user } = useUserProfile();
     const isOrganization = user?.type === "organization";
     const observer = useRef();
@@ -22,7 +24,8 @@ const MissionsByOrganization = () => {
         isFetchingNextPage,
         isLoading,
         isError,
-        error
+        error,
+        refetch
     } = useInfiniteOrganizationMissions({ limit: PAGE_LIMIT.LIMIT });
 
     const lastElementRef = useCallback(node => {
@@ -44,12 +47,27 @@ const MissionsByOrganization = () => {
     if (isLoading && missions.length === 0) return <Loader />;
     console.log('missions', missions);
 
-    if (isError)
+    if (isError) {
+        const rawMessage = getErrorMessage(error);
+        const isMissingOrg = rawMessage.toLowerCase().includes("no organization found");
+        if (isMissingOrg) {
+            return (
+                <ErrorState
+                    variant="info"
+                    title={t("shared:error.orgProfileTitle")}
+                    message={t("shared:error.orgProfileMessage")}
+                    actionLabel={t("shared:error.completeProfile")}
+                    onAction={() => navigate("/organization/edit")}
+                />
+            );
+        }
         return (
-            <p className="text-center py-10 text-red-500">
-                {t("list.loadFailed", { message: error?.response?.data?.message || error.message })}
-            </p>
+            <ErrorState
+                message={t("list.loadFailed", { message: rawMessage })}
+                onRetry={refetch}
+            />
         );
+    }
 
     return (
         <div className="max-w-7xl mx-auto">

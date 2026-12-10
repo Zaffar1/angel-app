@@ -64,7 +64,7 @@ const filterRoutesByRole = (role, ...groups) =>
     groups.flat().filter((r) => r.roles.includes(role)).map(({ roles, ...rest }) => rest);
 
 const volunteerGroupRoutes = [
-    { index: true, element: <Navigate to="edit" replace /> },
+    { index: true, element: <Navigate to="feed/all" replace /> },
     { path: "edit", element: <EditVolunteerGroupForm /> },
     { path: "profile", element: <VolunteerGroupDetail /> },
     { path: "change-password", element: <ChangePassword /> },
@@ -77,7 +77,7 @@ const volunteerGroupRoutes = [
 ];
 
 const organizationRoutes = [
-    { index: true, element: <Navigate to="edit" replace /> },
+    { index: true, element: <Navigate to="feed/all" replace /> },
     { path: "edit", element: <EditOrganizationForm /> },
     { path: "profile", element: <OrganizationDetail /> },
     { path: "change-password", element: <ChangePassword /> },
@@ -90,7 +90,7 @@ const organizationRoutes = [
 ];
 
 const volunteerRoutes = [
-    { index: true, element: <Navigate to="edit" replace /> },
+    { index: true, element: <Navigate to="feed/all" replace /> },
     { path: "edit", element: <EditVolunteerForm /> },
     { path: "profile", element: <VolunteerDetail /> },
     { path: "change-password", element: <ChangePassword /> },

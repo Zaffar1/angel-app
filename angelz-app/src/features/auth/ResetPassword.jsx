@@ -44,7 +44,6 @@ export default function ResetPassword() {
                             label={t("resetPassword.newPassword")}
                             type="password"
                             placeholder={t("resetPassword.newPasswordPlaceholder")}
-                            dir="ltr"
                             {...register("password")}
                             error={errors.password?.message}
                         />
@@ -53,7 +52,6 @@ export default function ResetPassword() {
                             label={t("resetPassword.confirmPassword")}
                             type="password"
                             placeholder={t("resetPassword.confirmPasswordPlaceholder")}
-                            dir="ltr"
                             {...register("confirmPassword")}
                             error={errors.confirmPassword?.message}
                         />

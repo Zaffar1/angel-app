@@ -1,12 +1,14 @@
 import useLocale from "../../hooks/useLocale";
+import ErrorState from "../ErrorState";
 
-const ErrorText = ({ message }) => {
+const ErrorText = ({ message, onRetry }) => {
     const { t } = useLocale("mission");
     return (
-    <p className="text-center py-10 text-red-500">
-        {t("error.loadFailedOne", { message })}
-    </p>
+        <ErrorState
+            message={t("error.loadFailedOne", { message })}
+            onRetry={onRetry}
+        />
     );
 };
 
-export { ErrorText }
+export { ErrorText };

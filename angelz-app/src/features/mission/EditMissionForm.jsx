@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { ThemeButton } from "../../components/ThemeButton";
+import ErrorState, { getErrorMessage } from "../../components/ErrorState";
 import { InputField } from "../../components/InputField";
 import { ImageInput } from "../../components/ImageInput";
 import MapComponent from "../../components/MapComponent";
@@ -19,7 +20,7 @@ import {
 } from "react-icons/fa";
 import { IoPaperPlaneSharp } from "react-icons/io5";
 import useLocale from "../../hooks/useLocale";
-import { WORK_TYPE_OPTIONS } from "../../constant/WORK_TYPES";
+import WorkTypeSelector from "../../components/mission/WorkTypeSelector";
 
 export default function EditMissionForm() {
     const { t } = useLocale("mission");
@@ -152,17 +153,11 @@ export default function EditMissionForm() {
 
     if (isError || (!isLoading && !mission)) {
         return (
-            <div className="glass-card max-w-xl mx-auto p-8 my-12 text-center space-y-4">
-                <div className="text-red-500 text-5xl">⚠️</div>
-                <h2 className="text-2xl font-bold text-gray-800">{t("form.errorLoadingTitle")}</h2>
-                <p className="text-sm text-gray-600">
-                    {error?.response?.data?.message || error?.message || t("form.errorLoadingBody")}
-                </p>
-                <div className="pt-4 flex justify-center gap-3">
-                    <ThemeButton onClick={() => navigate(-1)}>{t("form.goBack")}</ThemeButton>
-                    <ThemeButton onClick={() => window.location.reload()} className="bg-gray-200 text-gray-800 hover:bg-gray-300">{t("form.retry")}</ThemeButton>
-                </div>
-            </div>
+            <ErrorState
+                title={t("form.errorLoadingTitle")}
+                message={getErrorMessage(error, t("form.errorLoadingBody"))}
+                onRetry={() => window.location.reload()}
+            />
         );
     }
 
@@ -316,23 +311,20 @@ export default function EditMissionForm() {
                         <p className="text-sm mt-1 text-red-500">{errors.relevant_distance.message}</p>
                     )}
                 </div>
-                <div>
-                    <label className="block text-gray-700 text-sm font-medium mb-1">{t("form.workType")}</label>
-                    <select
-                        {...register("work_type")}
-                        className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
-                    >
-                        <option value="">{t("form.selectWorkTypeEdit")}</option>
-                        {WORK_TYPE_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                                {t(opt.labelKey)}
-                            </option>
-                        ))}
-                    </select>
-                    {errors.work_type && (
-                        <p className="text-sm mt-1 text-red-500">{errors.work_type.message}</p>
+                <Controller
+                    name="work_type"
+                    control={control}
+                    defaultValue=""
+                    render={({ field }) => (
+                        <WorkTypeSelector
+                            label={t("form.workType")}
+                            placeholder={t("form.selectWorkTypeEdit")}
+                            value={field.value}
+                            onChange={field.onChange}
+                            error={errors.work_type?.message}
+                        />
                     )}
-                </div>
+                />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

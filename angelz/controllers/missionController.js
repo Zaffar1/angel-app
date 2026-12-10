@@ -76,6 +76,14 @@ exports.allMissions = asyncHandler(async (req, res) => {
 // });
 
 
+exports.getWorkTypes = asyncHandler(async (req, res) => {
+  const workTypes = await missionService.getCustomWorkTypes();
+  res.status(200).json({
+    success: true,
+    workTypes,
+  });
+});
+
 exports.getAllMissions = async (req, res) => {
   try {
     const page = parseInt(req.query.page, 10) || 1;

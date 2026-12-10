@@ -15,7 +15,7 @@ import {
 } from "react-icons/fa";
 import { IoPaperPlaneSharp } from "react-icons/io5";
 import useLocale from "../../hooks/useLocale";
-import { WORK_TYPE_OPTIONS } from "../../constant/WORK_TYPES";
+import WorkTypeSelector from "../../components/mission/WorkTypeSelector";
 
 export default function AddMissionForm() {
   const { t } = useLocale("mission");
@@ -189,23 +189,20 @@ export default function AddMissionForm() {
           )}
         </div>
 
-        <div>
-          <label className="block text-gray-700 text-sm font-medium mb-1">{t("form.workType")}</label>
-          <select
-            {...register("work_type")}
-            className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
-          >
-            <option value="">{t("form.selectWorkTypeCreate")}</option>
-            {WORK_TYPE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {t(opt.labelKey)}
-              </option>
-            ))}
-          </select>
-          {errors.work_type && (
-            <p className="text-sm mt-1 text-red-500">{errors.work_type.message}</p>
+        <Controller
+          name="work_type"
+          control={control}
+          defaultValue=""
+          render={({ field }) => (
+            <WorkTypeSelector
+              label={t("form.workType")}
+              placeholder={t("form.selectWorkTypeCreate")}
+              value={field.value}
+              onChange={field.onChange}
+              error={errors.work_type?.message}
+            />
           )}
-        </div>
+        />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <InputField

@@ -58,3 +58,17 @@ export const changePasswordSchema = yup.object({
         .required(tv('confirmPasswordRequired')),
 });
 
+export const setPasswordSchema = yup.object({
+    password: yup.string()
+        .min(8, tv('passwordMin'))
+        .matches(
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/,
+            tv('passwordComplexity')
+        )
+        .required(tv('newPasswordRequired')),
+    confirmPassword: yup
+        .string()
+        .oneOf([yup.ref('password')], tv('passwordsMustMatch'))
+        .required(tv('confirmPasswordRequired')),
+});
+

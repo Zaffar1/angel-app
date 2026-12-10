@@ -8,6 +8,7 @@ import useUserProfile from "../hooks/useUserProfile";
 import Logout from "./Logout";
 import Logo from "../assets/logo.svg";
 import { useNotifications } from "../api/notification";
+import GoogleAccountBadge, { SOCIAL_PROVIDERS } from "./GoogleAccountBadge";
 import NotificationOrganization from "./notifications/NotificationOrganization";
 import NotificationVolunteer from "./notifications/NotificationVolunteer";
 
@@ -135,7 +136,12 @@ export default function Header({ navItems = [], showSearch = true }) {
                 </button>
 
                 {dropOpen && (
-                  <div className="absolute end-0 top-11 w-52 bg-white border border-gray-100 rounded-[15px] shadow-lg overflow-hidden transition-all duration-200">
+                  <div className="absolute end-0 top-11 w-56 bg-white border border-gray-100 rounded-[15px] shadow-lg overflow-hidden transition-all duration-200">
+                    {SOCIAL_PROVIDERS.includes(user?.login_method) && (
+                      <div className="px-4 py-2 bg-gray-50/80 border-b border-gray-100 flex justify-center">
+                        <GoogleAccountBadge user={user} className="text-[11px] py-0.5 justify-center" />
+                      </div>
+                    )}
                     <Link
                       to={`/${user?.type}/edit`}
                       className={`flex items-center justify-between px-4 py-2.5 transition-colors ${location.pathname === `/${user?.type}/edit`
@@ -169,8 +175,13 @@ export default function Header({ navItems = [], showSearch = true }) {
                     >
                       <div className="flex items-center gap-3">
                         <FaLock className={`w-4 h-4 ${location.pathname !== `/${user?.type}/change-password` ? "text-blue-500" : ""}`} />
-                        {t("common:nav.changePassword")}
+                        {user?.has_password === false || user?.has_password === 0
+                          ? t("common:nav.setPassword")
+                          : t("common:nav.changePassword")}
                       </div>
+                      {(user?.has_password === false || user?.has_password === 0) && (
+                        <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" title={t("common:nav.passwordNotSet")} />
+                      )}
                     </Link>
                     {user?.type === "organization" && (
                       <Link

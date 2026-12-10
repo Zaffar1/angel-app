@@ -59,6 +59,10 @@
     "workType": "סוג עבודה",
     "selectWorkTypeCreate": "בחירת סוג עבודה",
     "selectWorkTypeEdit": "בחירת סוג עבודה",
+    "customWorkTypeOption": "+ אחר (הוספת סוג עבודה מותאם אישית)",
+    "customWorkTypeLabel": "סוג עבודה מותאם אישית",
+    "customWorkTypePlaceholder": "הזינו סוג עבודה מותאם אישית",
+    "chooseFromList": "בחירה מהרשימה",
     "workTypes": {
       "elderly_care_assistance": "טיפול וסיוע לקשישים",
       "companionship_social_support": "חברותא ותמיכה חברתית",
@@ -128,6 +132,7 @@
     "endAfterStart": "שעת הסיום חייבת להיות אחרי שעת ההתחלה",
     "validDistance": "יש לבחור טווח תקין",
     "workTypeRequired": "יש לבחור סוג עבודה",
+    "workTypeMax": "סוג העבודה יכול להכיל עד 150 תווים",
     "validWorkType": "יש לבחור סוג עבודה תקין",
     "validMissionType": "יש לבחור סוג משימה תקין",
     "volunteerNumber": "מספר המתנדבים חייב להיות מספר",

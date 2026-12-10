@@ -14,10 +14,15 @@ export default function Register() {
   const {
     register,
     handleSubmit,
+    watch,
+    setError,
+    setFocus,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(registerSchema),
   });
+
+  const selectedType = watch("type");
 
   const mutation = useRegister();
 
@@ -56,7 +61,6 @@ export default function Register() {
             <InputField
               label={t("register.email")}
               placeholder={t("register.emailPlaceholder")}
-              dir="ltr"
               {...register("email")}
               error={errors.email?.message}
             />
@@ -67,7 +71,6 @@ export default function Register() {
                   label={t("register.password")}
                   type="password"
                   placeholder={t("register.passwordPlaceholder")}
-                  dir="ltr"
                   {...register("password")}
                   error={errors.password?.message}
                 />
@@ -77,7 +80,6 @@ export default function Register() {
                   label={t("register.confirmPassword")}
                   type="password"
                   placeholder={t("register.confirmPasswordPlaceholder")}
-                  dir="ltr"
                   {...register("confirmPassword")}
                   error={errors.confirmPassword?.message}
                 />
@@ -114,7 +116,17 @@ export default function Register() {
           </p>
 
           <div className="mt-8">
-            <SocialLogin />
+            <SocialLogin
+              selectedType={selectedType}
+              requireType
+              onMissingType={() => {
+                setError("type", {
+                  type: "manual",
+                  message: t("validation.typeRequired"),
+                });
+                setFocus("type");
+              }}
+            />
           </div>
         </div>
       </div>

@@ -3,7 +3,13 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const connectDB = require('../config/db');
 const userService = require('../services/userService');
-const { registerValidation, loginValidation, editValidation, changePasswordValidation } = require('../validations/userValidation');
+const {
+  registerValidation,
+  loginValidation,
+  googleLoginValidation,
+  editValidation,
+  changePasswordValidation,
+} = require('../validations/userValidation');
 
 exports.registerUser = async (req, res) => {
   try {
@@ -39,6 +45,35 @@ exports.loginUser = async (req, res) => {
     res.json({ message: "Login successful", token: result.token, user: result.user, userType: result.userType    });
   } catch (err) {
     res.status(400).json({ message: err.message });
+  }
+};
+
+exports.getGoogleConfig = (req, res) => {
+  const clientId = (
+    process.env.GOOGLE_CLIENT_ID ||
+    process.env.VITE_GOOGLE_CLIENT_ID ||
+    ''
+  ).trim();
+  res.json({ clientId: clientId || null });
+};
+
+exports.googleLogin = async (req, res) => {
+  try {
+    const { error } = googleLoginValidation.validate(req.body);
+    if (error) {
+      const messages = error.details.map((err) => err.message.replace(/"/g, ''));
+      return res.status(400).json({ message: messages[0], errors: messages });
+    }
+
+    const result = await userService.googleLogin(req.body);
+    return res.json(result);
+  } catch (err) {
+    const message =
+      err.response?.data?.error_description ||
+      err.response?.data?.error ||
+      err.message ||
+      'Google authentication failed';
+    return res.status(400).json({ message });
   }
 };
 
@@ -226,7 +261,7 @@ exports.editProfile = async (req, res) => {
 
 exports.userProfile = async (req, res) => {
   try {
-    const user = await userService.getUserProfile(req.user.id);
+    const user = await userService.getUserProfile(req.user.id, req.user?.login_method || null);
     res.json({ userDetails: user });
   } catch (err) {
     res.status(404).json({ message: err.message });

@@ -4,6 +4,7 @@ import { useInfiniteMissions } from "../../api/mission";
 import MissionCard from "../../components/mission/missionCard";
 import useUserProfile from "../../hooks/useUserProfile";
 import Loader from "../../components/Loader";
+import ErrorState, { getErrorMessage } from "../../components/ErrorState";
 import { useCallback, useRef } from "react";
 import { PAGE_LIMIT } from "../../constant/PAGE_LIMIT";
 
@@ -19,7 +20,8 @@ const MissionListForAll = () => {
         isFetchingNextPage,
         isLoading,
         isError,
-        error
+        error,
+        refetch
     } = useInfiniteMissions({ limit: PAGE_LIMIT.LIMIT });
 
     const lastElementRef = useCallback(node => {
@@ -41,9 +43,10 @@ const MissionListForAll = () => {
 
     if (isError)
         return (
-            <p className="text-center py-10 text-red-500">
-                {t("list.loadFailed", { message: error?.response?.data?.message || error.message })}
-            </p>
+            <ErrorState
+                message={t("list.loadFailed", { message: getErrorMessage(error) })}
+                onRetry={refetch}
+            />
         );
 
     return (

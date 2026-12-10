@@ -113,7 +113,7 @@ exports.getOrgData = async (orgId) => {
   const user = await userModel.getProfileById(orgId);
   if (!user || user.type !== "organization") throw new Error("Organization not found");
 
-  const { password, ...userSafe } = user;
+  const userSafe = userModel.formatUserAuthFlags(user);
 
   const orgDetails = await organizationModel.findByUserId(user.id);
   if (orgDetails) {

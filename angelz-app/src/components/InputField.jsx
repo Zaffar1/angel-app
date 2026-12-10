@@ -2,12 +2,10 @@ import { useState } from "react";
 import useLocale from "../hooks/useLocale";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
-export function InputField({ label, error, helperText, type = "text", disabled, className = "", ...props }) {
+export function InputField({ label, error, helperText, type = "text", disabled, dir, className = "", ...props }) {
   const { t } = useLocale("shared");
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === "password";
-  // Email/URL/phone values are always LTR. Passwords follow the page direction so the show/hide icon sits at the line end.
-  const forceLtr = type === "email" || type === "url" || type === "tel";
 
   return (
     <div className="mb-4">
@@ -22,7 +20,7 @@ export function InputField({ label, error, helperText, type = "text", disabled, 
           id={props.name}
           type={isPassword && showPassword ? "text" : type}
           disabled={disabled}
-          dir={forceLtr ? "ltr" : undefined}
+          dir={isPassword ? undefined : dir}
           className={`w-full border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400
             ${isPassword ? "pe-10" : ""}
             ${disabled ? "bg-gray-100 text-gray-500 cursor-not-allowed" : "bg-white"}

@@ -19,6 +19,7 @@ export function useCreateMission(options = {}) {
       queryClient.invalidateQueries({ queryKey: ["missions"], refetchType: "all" });
       queryClient.invalidateQueries({ queryKey: ["feeds"], refetchType: "all" });
       queryClient.invalidateQueries({ queryKey: ["all-posts"], refetchType: "all" });
+      queryClient.invalidateQueries({ queryKey: ["missionWorkTypes"] });
       queryClient.resetQueries({ queryKey: ["orgMissions"] });
       queryClient.resetQueries({ queryKey: ["missions"] });
       queryClient.resetQueries({ queryKey: ["feeds"] });
@@ -49,6 +50,7 @@ export function useUpdateMission(options = {}) {
         queryClient.invalidateQueries({ queryKey: ["mission", String(id)] });
         queryClient.invalidateQueries({ queryKey: ["mission", Number(id)] });
       }
+      queryClient.invalidateQueries({ queryKey: ["missionWorkTypes"] });
       syncInvalidateQueries(["missions"], ["orgMissions"], ["feeds", "all-posts"], ["feeds"], ["all-posts"]);
       options?.onSuccess?.(data, variables);
     },
@@ -487,6 +489,18 @@ export function useRequestMission(options = {}) {
         const msg = err.response?.data?.message || i18n.t("missionDetails:toast.commentDeleteFailed");
         showError(msg); options?.onError?.(err);
       },
+    });
+  }
+
+  export function useMissionWorkTypes(options = {}) {
+    return useQuery({
+      queryKey: ["missionWorkTypes"],
+      queryFn: async () => {
+        const { data } = await api.get("/mission/work-types");
+        return Array.isArray(data?.workTypes) ? data.workTypes : [];
+      },
+      staleTime: 60 * 1000,
+      ...options,
     });
   }
 

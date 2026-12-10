@@ -237,6 +237,13 @@ exports.loginValidation = Joi.object({
   password: Joi.string().required()
 });
 
+exports.googleLoginValidation = Joi.object({
+  access_token: Joi.string().trim().optional(),
+  credential: Joi.string().trim().optional(),
+  pendingToken: Joi.string().trim().optional(),
+  type: Joi.string().valid('volunteer_group', 'organization').optional().allow('', null),
+}).or('access_token', 'credential', 'pendingToken');
+
 
 // exports.organizationValidation = Joi.object({
 //   company_name: Joi.string().required(),
@@ -382,9 +389,7 @@ exports.editValidation = Joi.object({
 
 
 exports.changePasswordValidation = Joi.object({
-  currentPassword: Joi.string().required().messages({
-    'string.empty': 'Current password is required',
-  }),
+  currentPassword: Joi.string().allow('', null).optional(),
   password: Joi.string()
     .min(8)
     .pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/)

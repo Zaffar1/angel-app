@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import useLocale from "../../hooks/useLocale";
 import { useInfiniteFeeds } from "../../api/mission";
 import Loader from "../../components/Loader";
+import ErrorState, { getErrorMessage } from "../../components/ErrorState";
 import FeedCardComponent from "../../components/FeedCardComponent";
 import PostCard from "../../components/PostCard";
 import { InfiniteScroll } from "../../components/InfiniteScroll";
@@ -19,6 +20,7 @@ export default function FeedList() {
         isLoading,
         isError,
         error,
+        refetch,
     } = useInfiniteFeeds({ limit: PAGE_LIMIT.LIMIT });
 
     const loadMore = useCallback(() => {
@@ -41,9 +43,10 @@ export default function FeedList() {
 
     if (isError)
         return (
-            <p className="text-center py-10 text-red-500">
-                {t("list.failed", { message: error?.response?.data?.message || error?.message })}
-            </p>
+            <ErrorState
+                message={t("list.failed", { message: getErrorMessage(error) })}
+                onRetry={refetch}
+            />
         );
 
     return (

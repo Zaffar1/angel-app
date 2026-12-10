@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, Link, useLocation } from "react-router-dom";
 import API from "../utils/Config";
 import Loader from "../component/Loader";
+import AuthProviderBadge from "../component/AuthProviderBadge";
 import classNames from "classnames";
 import { getStatusClass, formatStatus } from "../utils/missionStatusUtils";
 import { formatDateTime } from "../utils/dateUtils";
@@ -409,6 +410,7 @@ const UserDetails = () => {
                 <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 capitalize tracking-tight m-0">
                   {companyName}
                 </h1>
+                <AuthProviderBadge account={user} />
                 {/* <span
                   className={classNames(
                     "px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide",
@@ -651,6 +653,13 @@ const UserDetails = () => {
                   </span>
                 </div>
               )}
+
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block">Login Method</span>
+                <span className="mt-1 inline-block">
+                  <AuthProviderBadge account={user} />
+                </span>
+              </div>
 
               <div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block">Status</span>

@@ -1,6 +1,7 @@
 import { useInfiniteVolunteers, useGetVolunteerGroups } from '../../api/volunteer';
 import VolunteerCard from '../../components/VolunteerCard';
 import Loader from '../../components/Loader';
+import ErrorState, { getErrorMessage } from '../../components/ErrorState';
 import { useCallback, useRef, useState } from 'react';
 import { PAGE_LIMIT } from '../../constant/PAGE_LIMIT';
 import { useNavigate } from 'react-router-dom';
@@ -21,14 +22,16 @@ const VolunteerList = () => {
         isFetchingNextPage,
         isLoading: isVolunteersLoading,
         isError: isVolunteersError,
-        error: volunteersError
+        error: volunteersError,
+        refetch: refetchVolunteers
     } = useInfiniteVolunteers({ limit: PAGE_LIMIT.LIMIT });
 
     const {
         data: groups,
         isLoading: isGroupsLoading,
         isError: isGroupsError,
-        error: groupsError
+        error: groupsError,
+        refetch: refetchGroups
     } = useGetVolunteerGroups();
 
     const lastElementRef = useCallback(node => {
@@ -94,9 +97,12 @@ const VolunteerList = () => {
             {activeTab === 'volunteers' && (
                 <>
                     {isVolunteersError && (
-                        <p className="text-center py-10 text-red-500 font-medium bg-red-50 rounded-2xl border border-red-200">
-                            {t('list.failedVolunteers', { message: volunteersError?.response?.data?.message || volunteersError.message })}
-                        </p>
+                        <ErrorState
+                            compact
+                            showBack={false}
+                            message={t('list.failedVolunteers', { message: getErrorMessage(volunteersError) })}
+                            onRetry={refetchVolunteers}
+                        />
                     )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -129,9 +135,12 @@ const VolunteerList = () => {
             {activeTab === 'groups' && (
                 <>
                     {isGroupsError && (
-                        <p className="text-center py-10 text-red-500 font-medium bg-red-50 rounded-2xl border border-red-200">
-                            {t('list.failedGroups', { message: groupsError?.response?.data?.message || groupsError.message })}
-                        </p>
+                        <ErrorState
+                            compact
+                            showBack={false}
+                            message={t('list.failedGroups', { message: getErrorMessage(groupsError) })}
+                            onRetry={refetchGroups}
+                        />
                     )}
 
                     {groups?.length === 0 ? (

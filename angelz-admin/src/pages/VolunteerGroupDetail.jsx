@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link, useLocation } from "react-router-dom";
 import API from "../utils/Config";
 import { getImageUrl } from "../utils/getImageUrl";
 import Loader from "../component/Loader";
+import AuthProviderBadge from "../component/AuthProviderBadge";
 import classNames from "classnames";
 import { getStatusClass, formatStatus } from "../utils/missionStatusUtils";
 import { formatDate, formatDateTime } from "../utils/dateUtils";
@@ -524,6 +525,7 @@ const VolunteerGroupDetail = () => {
                   {currentGroup.name || "Volunteer Group"}
                 </h1>
                 {getStatusBadge(currentGroup.status)}
+                <AuthProviderBadge account={currentGroup} />
               </div>
 
               {currentGroup.description && (

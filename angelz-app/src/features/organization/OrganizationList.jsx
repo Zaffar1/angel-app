@@ -3,6 +3,7 @@ import useLocale from "../../hooks/useLocale";
 import { useInfiniteOrganizations } from '../../api/organization'
 import OrganizationCard from '../../components/OrganizationCard';
 import Loader from '../../components/Loader';
+import ErrorState, { getErrorMessage } from '../../components/ErrorState';
 import { InfiniteScroll } from '../../components/InfiniteScroll';
 import { PAGE_LIMIT } from '../../constant/PAGE_LIMIT';
 
@@ -15,7 +16,8 @@ const OrganizationList = () => {
         isFetchingNextPage,
         isLoading,
         isError,
-        error
+        error,
+        refetch
     } = useInfiniteOrganizations({ limit: PAGE_LIMIT.LIMIT });
 
     const loadMoreOrgs = useCallback(() => {
@@ -31,9 +33,10 @@ const OrganizationList = () => {
 
     if (isError)
         return (
-            <p className="text-center py-10 text-red-500">
-                {t('list.loadFailed', { message: error?.response?.data?.message || error.message })}
-            </p>
+            <ErrorState
+                message={t('list.loadFailed', { message: getErrorMessage(error) })}
+                onRetry={refetch}
+            />
         );
 
     return (

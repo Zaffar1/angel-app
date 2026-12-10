@@ -13,6 +13,7 @@ const {missionValidation,assignVolunteerValidation,
 const { requireOrganization } = require('../middleware/requireAdminChecks'); 
 
 router.get('/all', auth, requireOrganization, missionController.allMissions);
+router.get('/work-types', auth, missionController.getWorkTypes);
 router.get('/list', auth, missionController.getAllMissions);
 router.get('/nearby', auth, missionController.getNearbyMissions);
 router.get("/all-feeds", auth, missionController.getFeedsMissions);
