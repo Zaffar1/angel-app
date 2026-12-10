@@ -39,9 +39,16 @@ exports.registerUser = async (data) => {
   return { user: userModel.formatUserAuthFlags(newUser, 'local'), token };
 };
 
-exports.loginUser = async (email, password) => {
+exports.loginUser = async (email, password, portal = null) => {
   const user = await userModel.findByEmail(email);
   if (!user) throw new Error("Email not found");
+
+  if (portal === 'webapp' && user.type === 'admin') {
+    throw new Error("Invalid user");
+  }
+  if (portal === 'admin' && user.type !== 'admin') {
+    throw new Error("Invalid user");
+  }
 
   const hasPassword =
     Boolean(user.password) &&
@@ -211,6 +218,10 @@ exports.googleLogin = async ({ access_token, credential, pendingToken, type }) =
     user = await userModel.findById(userId);
     isNewUser = true;
   } else {
+    if (user.type === 'admin') {
+      throw new Error('Invalid user');
+    }
+
     const looksLikeLegacyGoogleSignup =
       user.auth_provider === 'local' &&
       !user.google_id &&

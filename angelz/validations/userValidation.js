@@ -234,7 +234,8 @@ exports.registerValidation = Joi.object({
 
 exports.loginValidation = Joi.object({
   email: Joi.string().email().required(),
-  password: Joi.string().required()
+  password: Joi.string().required(),
+  portal: Joi.string().valid('webapp', 'admin').optional(),
 });
 
 exports.googleLoginValidation = Joi.object({

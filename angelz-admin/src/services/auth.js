@@ -2,7 +2,7 @@ import API from "../utils/Config";
 
 export const Login = async (userData) => {
   const { email, password } = userData;
-  const payload = { email, password };
+  const payload = { email, password, portal: "admin" };
 
   try {
     const response = await API.post("/users/login", payload);

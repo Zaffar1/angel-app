@@ -17,7 +17,7 @@ function activateAuthSession(dispatch, data) {
     clearPendingGetRequests();
     queryClient.clear();
 
-    if (token) {
+    if (token && user?.type !== 'admin') {
         localStorage.setItem('token', token);
         if (user) {
             queryClient.setQueryData(['userProfile', token], user);
@@ -34,7 +34,13 @@ export function useLogin(options = {}) {
 
     return useMutation({
         mutationFn: async (payload) => {
-            const { data } = await api.post('/users/login', payload);
+            const { data } = await api.post('/users/login', {
+                ...payload,
+                portal: 'webapp',
+            });
+            if (data?.user?.type === 'admin' || data?.userType === 'admin') {
+                throw new Error(i18n.t('auth:toast.invalidUser'));
+            }
             return data;
         },
         onSuccess: (data) => {
@@ -43,7 +49,7 @@ export function useLogin(options = {}) {
             options?.onSuccess?.(data);
         },
         onError: (err) => {
-            const msg = err.response?.data?.message || i18n.t('auth:toast.loginFailed');
+            const msg = err.response?.data?.message || err.message || i18n.t('auth:toast.loginFailed');
             showError(msg);
             options?.onError?.(err);
         },
@@ -77,6 +83,9 @@ export function useGoogleLogin(options = {}) {
     return useMutation({
         mutationFn: async (payload) => {
             const { data } = await api.post("/users/google-login", payload);
+            if (data?.user?.type === 'admin' || data?.userType === 'admin') {
+                throw new Error(i18n.t('auth:toast.invalidUser'));
+            }
             return data;
         },
         onSuccess: (data) => {

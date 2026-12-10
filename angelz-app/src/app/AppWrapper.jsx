@@ -15,12 +15,23 @@ export default function AppWrapper({ allowedRoles = [], children }) {
 
   const publicPaths = ["/login", "/register", "/forgot-password", "/reset-password"];
   const isPublicPath = publicPaths.includes(location.pathname);
+  const websiteRoles = ["organization", "volunteer", "volunteer_group"];
+  const isBlockedRole = Boolean(token && user && !websiteRoles.includes(user.type));
 
   useEffect(() => {
     if (!token) {
       dispatch(clearCredentials());
     }
   }, [token, dispatch]);
+
+  useEffect(() => {
+    if (isBlockedRole) {
+      clearPendingGetRequests();
+      queryClient.clear();
+      localStorage.removeItem("token");
+      dispatch(clearCredentials());
+    }
+  }, [isBlockedRole, dispatch]);
 
   useEffect(() => {
     const handleStorage = (e) => {
@@ -51,6 +62,10 @@ export default function AppWrapper({ allowedRoles = [], children }) {
     ) : (
       <Navigate to="/login" replace />
     );
+  }
+
+  if (isBlockedRole) {
+    return isPublicPath ? children : <Navigate to="/login" replace />;
   }
 
   if (isPublicPath) {

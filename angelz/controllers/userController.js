@@ -39,8 +39,8 @@ exports.loginUser = async (req, res) => {
       return res.status(400).json({ errors: messages });
     }
 
-    const { email, password } = req.body;
-    const result = await userService.loginUser(email, password);
+    const { email, password, portal } = req.body;
+    const result = await userService.loginUser(email, password, portal);
 
     res.json({ message: "Login successful", token: result.token, user: result.user, userType: result.userType    });
   } catch (err) {
