@@ -119,7 +119,11 @@
     "time": "שעה",
     "selectedSchedule": "מועד שנבחר",
     "at": " בשעה {{time}}",
-    "clear": "ניקוי הבחירה"
+    "clear": "ניקוי הבחירה",
+    "selectDateAria": "בחירת תאריך עבור {{label}}",
+    "selectTimeAria": "בחירת שעה עבור {{label}}",
+    "dateInputAria": "שדה תאריך עבור {{label}}",
+    "timeInputAria": "שדה שעה עבור {{label}}"
   },
   "validation": {
     "nameRequired": "יש להזין שם משימה",

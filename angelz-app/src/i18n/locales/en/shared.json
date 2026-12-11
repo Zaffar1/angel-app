@@ -36,7 +36,11 @@
     "hidePassword": "Hide password"
   },
   "map": {
-    "searchPlaceholder": "Search Location....."
+    "searchPlaceholder": "Search Location.....",
+    "mapRegionAria": "Location map",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "recenter": "Center map"
   },
   "error": {
     "title": "Unable to Load Content",

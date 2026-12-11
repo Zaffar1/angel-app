@@ -13,9 +13,11 @@ import MapComponent from "../../components/MapComponent";
 import { DAYS_OF_WEEK } from "../../constant/DAYS_OF_WEEK";
 import { PhoneInput } from "../../components/PhoneInput";
 import { cleanUSPhoneNumber } from "../../utils/phoneUtils";
+import { getDefaultLocation } from "../../constant/DEFAULT_LOCATIONS";
 
 export default function EditVolunteerForm() {
-  const { t } = useLocale("volunteer");
+  const { t, language } = useLocale("volunteer");
+  const defaultLocation = getDefaultLocation(language);
   const { user, refetch } = useUserProfile();
   const { mutate, isPending } = useVolunteerEditProfile();
 
@@ -240,7 +242,7 @@ export default function EditVolunteerForm() {
       <div className="space-y-4">
         <h3 className="text-sm font-medium text-gray-700">{t("form.labels.location")}</h3>
         <MapComponent
-          defaultLocation={{ lat: parseFloat(user?.lat) || 40.730610, lng: parseFloat(user?.lng) || -73.935242 }}
+          defaultLocation={{ lat: parseFloat(user?.lat) || defaultLocation.lat, lng: parseFloat(user?.lng) || defaultLocation.lng }}
           address={user?.address}
           onLocationSelect={handleLocationSelect}
         />

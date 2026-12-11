@@ -12,9 +12,11 @@ import { ORGANIZATAION_TYPE_OPTIONS, getOrganizationTypeLabel } from "../../cons
 import MapComponent from "../../components/MapComponent";
 import { PhoneInput } from "../../components/PhoneInput";
 import { cleanUSPhoneNumber } from "../../utils/phoneUtils";
+import { getDefaultLocation } from "../../constant/DEFAULT_LOCATIONS";
 
 export default function EditOrganizationForm() {
-    const { t } = useLocale("organization");
+    const { t, language } = useLocale("organization");
+    const defaultLocation = getDefaultLocation(language);
     const { user, refetch } = useUserProfile();
     const { mutate, isPending } = useOrganizationEditProfile();
     const {
@@ -122,7 +124,7 @@ export default function EditOrganizationForm() {
             <div className="">
                 <label className="block text-gray-700 text-sm font-medium mb-1">{t("profile.labels.location")}</label>
                 <MapComponent
-                    defaultLocation={{ lat: parseFloat(user?.lat) || 40.730610, lng: parseFloat(user?.lng) || -73.935242 }}
+                    defaultLocation={{ lat: parseFloat(user?.lat) || defaultLocation.lat, lng: parseFloat(user?.lng) || defaultLocation.lng }}
                     address={user?.address}
                     onLocationSelect={handleLocationSelect}
                 />

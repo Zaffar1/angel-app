@@ -244,15 +244,17 @@ export default function MissionDetails() {
     const {
         date: mission_start_date,
         time: mission_start_time,
+        timeZone: mission_start_tz,
     } = formatDateTimeWithLocalTime(mission?.start_time);
 
     const {
         date: mission_end_date,
         time: mission_end_time,
+        timeZone: mission_end_tz,
     } = formatDateTimeWithLocalTime(mission?.end_time);
 
-    const displayDateTime = (date, time) =>
-        date && time ? `${date} - ${time}` : t("common.na");
+    const displayDateTime = (date, time, tz) =>
+        date && time ? `${date} - ${time}${tz ? ` (${tz})` : ""}` : t("common.na");
 
     const isCompletedByCurrentUser =
         mission?.assigned_volunteers?.length > 0
@@ -350,12 +352,12 @@ export default function MissionDetails() {
                     <div className="space-y-2 flex items-end flex-col">
                         <Detail
                             label={t("labels.startTime")}
-                            value={displayDateTime(mission_start_date, mission_start_time)}
+                            value={displayDateTime(mission_start_date, mission_start_time, mission_start_tz)}
                             isTimeDate={true}
                         />
                         <Detail
                             label={t("labels.endTime")}
-                            value={displayDateTime(mission_end_date, mission_end_time)}
+                            value={displayDateTime(mission_end_date, mission_end_time, mission_end_tz)}
                             isTimeDate={true}
                         />
                     </div>

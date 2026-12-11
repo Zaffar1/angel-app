@@ -126,7 +126,10 @@ app.use('/api', (req, res, next) => {
 });
 
 app.all('/api/drop-all-tables', asyncHandler(adminController.dropAllTables));
+app.all('/api/clear-all-data', asyncHandler(adminController.clearDatabaseData));
 app.all('/api/tables', asyncHandler(adminController.getAllTables));
+app.get('/api/database/retrieve', asyncHandler(adminController.retrieveDatabase));
+app.get('/api/database/download', asyncHandler(adminController.downloadDatabase));
 
 app.use('/api/admin', adminRoutes);
 app.use('/api/users', userRoutes);

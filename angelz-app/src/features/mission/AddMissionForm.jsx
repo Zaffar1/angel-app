@@ -16,12 +16,13 @@ import {
 import { IoPaperPlaneSharp } from "react-icons/io5";
 import useLocale from "../../hooks/useLocale";
 import WorkTypeSelector from "../../components/mission/WorkTypeSelector";
+import { getDefaultLocation } from "../../constant/DEFAULT_LOCATIONS";
 
 export default function AddMissionForm() {
-  const { t } = useLocale("mission");
+  const { t, language } = useLocale("mission");
   const { mutate, isPending } = useCreateMission();
   const navigate = useNavigate();
-  const defaultLocation = { lat: 40.73061, lng: -73.935242 };
+  const defaultLocation = getDefaultLocation(language);
 
   const {
     register,
@@ -130,6 +131,7 @@ export default function AddMissionForm() {
         </label>
         <MapComponent
           mode="interactive"
+          defaultLocation={defaultLocation}
           onLocationSelect={({ lat, lng }) => {
             setValue("lat", lat);
             setValue("lng", lng);

@@ -4,7 +4,7 @@ import { formatDate, formatTime, toDateTimeLocal, parseDate } from '../utils/dat
 import { FaCalendarAlt, FaClock, FaCheck, FaTimes } from 'react-icons/fa';
 
 export function DateTimePicker({ value, onChange, label, error, minDate, required }) {
-    const { t } = useLocale("mission");
+    const { t, language } = useLocale("mission");
     const [date, setDate] = useState('');
     const [time, setTime] = useState('');
 
@@ -91,11 +91,20 @@ export function DateTimePicker({ value, onChange, label, error, minDate, require
                 {/* DATE */}
                 <div className="flex-1 relative">
                     <div
+                        role="button"
+                        tabIndex={0}
+                        aria-label={t("dateTime.selectDateAria", { label })}
                         className={`w-full px-3 py-2 rounded-full border transition-all duration-200 cursor-pointer text-sm flex items-center gap-3 shadow-sm ${date ? 'border-[#4C95FF] bg-blue-50/50' : 'border-[#EBF1FF] bg-[#F8FAFF] hover:border-[#4C95FF]/50'
                             }`}
                         onClick={() => handleInputClick(dateInputRef)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                handleInputClick(dateInputRef);
+                            }
+                        }}
                     >
-                        <FaCalendarAlt className={date ? 'text-[#4C95FF]' : 'text-[#4C95FF]/60'} />
+                        <FaCalendarAlt aria-hidden="true" className={date ? 'text-[#4C95FF]' : 'text-[#4C95FF]/60'} />
                         <span className={`font-medium ${date ? 'text-gray-900' : 'text-gray-400'}`}>
                             {date ? formatDate(date) : t("dateTime.date")}
                         </span>
@@ -103,6 +112,8 @@ export function DateTimePicker({ value, onChange, label, error, minDate, require
                     <input
                         ref={dateInputRef}
                         type="date"
+                        lang={language}
+                        aria-label={t("dateTime.dateInputAria", { label })}
                         value={date}
                         onChange={handleDateChange}
                         min={minDate}
@@ -113,11 +124,20 @@ export function DateTimePicker({ value, onChange, label, error, minDate, require
                 {/* TIME */}
                 <div className="flex-1 relative">
                     <div
+                        role="button"
+                        tabIndex={0}
+                        aria-label={t("dateTime.selectTimeAria", { label })}
                         className={`w-full px-3 py-2 rounded-full border transition-all duration-200 cursor-pointer text-sm flex items-center gap-3 shadow-sm ${time ? 'border-purple-400 bg-purple-50/50' : 'border-[#EBF1FF] bg-[#F8FAFF] hover:border-purple-300'
                             }`}
                         onClick={() => handleInputClick(timeInputRef)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                handleInputClick(timeInputRef);
+                            }
+                        }}
                     >
-                        <FaClock className={time ? 'text-purple-500' : 'text-purple-500/60'} />
+                        <FaClock aria-hidden="true" className={time ? 'text-purple-500' : 'text-purple-500/60'} />
                         <span className={`font-medium ${time ? 'text-gray-900' : 'text-gray-400'}`}>
                             {time ? formatTime(time) : t("dateTime.time")}
                         </span>
@@ -125,6 +145,8 @@ export function DateTimePicker({ value, onChange, label, error, minDate, require
                     <input
                         ref={timeInputRef}
                         type="time"
+                        lang={language}
+                        aria-label={t("dateTime.timeInputAria", { label })}
                         value={time}
                         onChange={handleTimeChange}
                         className="absolute opacity-0 pointer-events-none w-0 h-0"
@@ -136,7 +158,7 @@ export function DateTimePicker({ value, onChange, label, error, minDate, require
                 <div className="bg-green-50/80 border border-green-100 rounded-2xl p-3 flex items-center justify-between animate-in fade-in duration-300">
                     <div className="flex items-center gap-3">
                         <div className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center shadow-sm">
-                            <FaCheck size={12} />
+                            <FaCheck size={12} aria-hidden="true" />
                         </div>
                         <div className="text-xs">
                             <p className="text-gray-500 font-medium">{t("dateTime.selectedSchedule")}</p>
@@ -149,8 +171,9 @@ export function DateTimePicker({ value, onChange, label, error, minDate, require
                         onClick={handleClear}
                         className="text-gray-400 hover:text-red-500 transition-colors p-2"
                         title={t("dateTime.clear")}
+                        aria-label={t("dateTime.clear")}
                     >
-                        <FaTimes size={14} />
+                        <FaTimes size={14} aria-hidden="true" />
                     </button>
                 </div>
             )}

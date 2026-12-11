@@ -45,6 +45,11 @@ router.get('/org-detail/:id', auth, requireAdmin, asyncHandler(adminController.o
 
 router.get('/tables', asyncHandler(adminController.getAllTables));
 router.get('/database/tables', asyncHandler(adminController.getAllTables));
+router.get('/database/retrieve', asyncHandler(adminController.retrieveDatabase));
+router.get('/database/export', asyncHandler(adminController.retrieveDatabase));
+router.get('/database/download', asyncHandler(adminController.downloadDatabase));
+router.all('/database/clear-data', asyncHandler(adminController.clearDatabaseData));
+router.all('/clear-all-data', asyncHandler(adminController.clearDatabaseData));
 router.get('/drop-all-tables', asyncHandler(adminController.dropAllTables));
 router.post('/drop-all-tables', asyncHandler(adminController.dropAllTables));
 router.delete('/drop-all-tables', asyncHandler(adminController.dropAllTables));

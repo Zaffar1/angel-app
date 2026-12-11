@@ -21,9 +21,11 @@ import {
 import { IoPaperPlaneSharp } from "react-icons/io5";
 import useLocale from "../../hooks/useLocale";
 import WorkTypeSelector from "../../components/mission/WorkTypeSelector";
+import { getDefaultLocation } from "../../constant/DEFAULT_LOCATIONS";
 
 export default function EditMissionForm() {
-    const { t } = useLocale("mission");
+    const { t, language } = useLocale("mission");
+    const defaultLocation = getDefaultLocation(language);
     const { id } = useParams();
     const navigate = useNavigate();
     const { data, isLoading, isError, error } = useMissionDetail(id);
@@ -46,8 +48,8 @@ export default function EditMissionForm() {
             status: "open",
             allow_interaction: { comments: false, likes: false, share: false },
             images: [],
-            lat: 40.73061,
-            lng: -73.935242,
+            lat: defaultLocation.lat,
+            lng: defaultLocation.lng,
         },
     });
 
@@ -73,8 +75,8 @@ export default function EditMissionForm() {
                 start_time: formatForDateTimePicker(mission?.start_time),
                 end_time: formatForDateTimePicker(mission?.end_time),
                 allow_interaction: parsedInteraction,
-                lat: !isNaN(parseFloat(mission?.lat)) ? parseFloat(mission.lat) : 40.73061,
-                lng: !isNaN(parseFloat(mission?.lng)) ? parseFloat(mission.lng) : -73.935242,
+                lat: !isNaN(parseFloat(mission?.lat)) ? parseFloat(mission.lat) : defaultLocation.lat,
+                lng: !isNaN(parseFloat(mission?.lng)) ? parseFloat(mission.lng) : defaultLocation.lng,
                 file: mission.file || null,
                 status: mission.status || "open",
             });
@@ -246,8 +248,8 @@ export default function EditMissionForm() {
                 <MapComponent
                     mode="interactive"
                     defaultLocation={{
-                        lat: !isNaN(parseFloat(mission?.lat)) ? parseFloat(mission.lat) : 40.73061,
-                        lng: !isNaN(parseFloat(mission?.lng)) ? parseFloat(mission.lng) : -73.935242,
+                        lat: !isNaN(parseFloat(mission?.lat)) ? parseFloat(mission.lat) : defaultLocation.lat,
+                        lng: !isNaN(parseFloat(mission?.lng)) ? parseFloat(mission.lng) : defaultLocation.lng,
                     }}
                     onLocationSelect={({ lat, lng }) => {
                         setValue("lat", lat, { shouldValidate: true });

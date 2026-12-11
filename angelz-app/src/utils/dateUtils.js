@@ -1,5 +1,9 @@
 import { getLocale } from "../i18n";
 
+function is12HourLocale(locale) {
+  return String(locale || "").toLowerCase().startsWith("en");
+}
+
 /**
  * Dynamically detects the user's current IANA timezone from browser/device settings.
  * Falls back safely to "UTC" if Intl timezone detection is unavailable.
@@ -70,6 +74,23 @@ export function parseDate(dateStr) {
   return isNaN(fallback.getTime()) ? null : fallback;
 }
 
+export function getTimeZoneLabel(dateInput = new Date()) {
+  const timeZone = getUserTimeZone();
+  const locale = getLocale();
+  const d = dateInput instanceof Date ? dateInput : parseDate(dateInput) || new Date();
+  const validDate = !isNaN(d.getTime()) ? d : new Date();
+  try {
+    const parts = new Intl.DateTimeFormat(locale, {
+      timeZone,
+      timeZoneName: "short",
+    }).formatToParts(validDate);
+    const shortName = parts.find((p) => p.type === "timeZoneName")?.value?.trim();
+    return shortName || timeZone;
+  } catch {
+    return timeZone;
+  }
+}
+
 /**
  * Formats a full datetime in the user's detected timezone, or formats a time-only "HH:mm[:ss]"
  * string without timezone shifting.
@@ -79,16 +100,18 @@ export function formatTime(value) {
 
   const str = String(value).trim();
   const timeZone = getUserTimeZone();
+  const locale = getLocale();
+  const hour12 = is12HourLocale(locale);
 
   // Full date or datetime string -> convert from UTC instant to user's timezone
   if (str.includes("T") || str.includes("-") || str.includes("/") || str.includes(" ")) {
     const date = parseDate(str);
     if (date && !isNaN(date.getTime())) {
-      return date.toLocaleTimeString(getLocale(), {
+      return date.toLocaleTimeString(locale, {
         timeZone,
         hour: "2-digit",
         minute: "2-digit",
-        hour12: true,
+        hour12,
       });
     }
   }
@@ -99,11 +122,11 @@ export function formatTime(value) {
     const hour = parseInt(h, 10);
     const minute = parseInt(m, 10);
     if (!isNaN(hour) && !isNaN(minute)) {
-      return new Date(Date.UTC(2000, 0, 1, hour, minute)).toLocaleTimeString(getLocale(), {
+      return new Date(Date.UTC(2000, 0, 1, hour, minute)).toLocaleTimeString(locale, {
         timeZone: "UTC",
-        hour: "numeric",
+        hour: hour12 ? "numeric" : "2-digit",
         minute: "2-digit",
-        hour12: true,
+        hour12,
       });
     }
     return str;
@@ -177,7 +200,7 @@ export function formatDateTime(dateStr) {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
-    hour12: true,
+    hour12: is12HourLocale(locale),
   });
 
   return { date: formattedDate, time: formattedTime };
@@ -185,10 +208,10 @@ export function formatDateTime(dateStr) {
 
 /* Format date and local time from UTC/server timestamp in the user's detected browser timezone */
 export function formatDateTimeWithLocalTime(dateStr) {
-  if (!dateStr) return { date: "", time: "" };
+  if (!dateStr) return { date: "", time: "", timeZone: "" };
 
   const date = parseDate(dateStr);
-  if (!date || isNaN(date.getTime())) return { date: "", time: "" };
+  if (!date || isNaN(date.getTime())) return { date: "", time: "", timeZone: "" };
 
   const timeZone = getUserTimeZone();
   const locale = getLocale();
@@ -203,10 +226,14 @@ export function formatDateTimeWithLocalTime(dateStr) {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
-    hour12: true,
+    hour12: is12HourLocale(locale),
   });
 
-  return { date: formattedDate, time: formattedTime };
+  return {
+    date: formattedDate,
+    time: formattedTime,
+    timeZone: getTimeZoneLabel(date),
+  };
 }
 
 // Compare two dates or times → true if start < end

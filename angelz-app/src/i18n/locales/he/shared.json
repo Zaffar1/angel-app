@@ -36,7 +36,11 @@
     "hidePassword": "הסתרת סיסמה"
   },
   "map": {
-    "searchPlaceholder": "חיפוש מיקום....."
+    "searchPlaceholder": "חיפוש מיקום.....",
+    "mapRegionAria": "מפת מיקום",
+    "zoomIn": "התקרבות",
+    "zoomOut": "התרחקות",
+    "recenter": "מרכוז המפה"
   },
   "error": {
     "title": "לא ניתן לטעון את התוכן",

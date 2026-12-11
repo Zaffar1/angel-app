@@ -119,7 +119,11 @@
     "time": "Time",
     "selectedSchedule": "Selected Schedule",
     "at": " at {{time}}",
-    "clear": "Clear selections"
+    "clear": "Clear selections",
+    "selectDateAria": "Select date for {{label}}",
+    "selectTimeAria": "Select time for {{label}}",
+    "dateInputAria": "Date input for {{label}}",
+    "timeInputAria": "Time input for {{label}}"
   },
   "validation": {
     "nameRequired": "Mission name is required",

@@ -10,7 +10,8 @@ export async function googleMapsLoader() {
   loadedLanguage = getLanguage();
   setOptions({
     key: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
-    language: loadedLanguage, // Maps JS can only load once per page; a language switch applies after reload
+    language: loadedLanguage, // Maps JS can only load once per page; custom React controls stay live-localized
+    ...(loadedLanguage === "he" ? { region: "IL" } : {}),
     libraries: ["places"],
   });
   const [maps, marker, geocoding, places] = await Promise.all([

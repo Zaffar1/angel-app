@@ -355,3 +355,58 @@ exports.dropAllTables = async (req, res, next) => {
     next(error instanceof AppError ? error : new AppError(error.message, 500));
   }
 };
+
+exports.clearDatabaseData = async (req, res, next) => {
+  try {
+    const confirmation = req.body?.confirm || req.query?.confirm || req.headers['x-confirm-clear'];
+
+    if (confirmation !== 'CLEAR_ALL_DATA') {
+      return res.status(400).json({
+        success: false,
+        message: 'Action aborted. Confirmation required to delete table data. Please send { "confirm": "CLEAR_ALL_DATA" } in the request body (or ?confirm=CLEAR_ALL_DATA query parameter).'
+      });
+    }
+
+    const tables = req.body?.tables || req.query?.tables;
+    const excludeTables = req.body?.excludeTables || req.query?.excludeTables;
+    const result = await databaseService.clearTablesData({ tables, excludeTables });
+
+    res.status(200).json({
+      success: true,
+      ...result
+    });
+  } catch (error) {
+    console.error('Clear database data error:', error);
+    next(error instanceof AppError ? error : new AppError(error.message, 400));
+  }
+};
+
+exports.retrieveDatabase = async (req, res, next) => {
+  try {
+    const { tables, limit } = req.query;
+    const result = await databaseService.retrieveDatabase({ tables, limit });
+
+    res.status(200).json({
+      success: true,
+      message: 'Database retrieved successfully',
+      ...result
+    });
+  } catch (error) {
+    console.error('Retrieve database error:', error);
+    next(error instanceof AppError ? error : new AppError(error.message, 400));
+  }
+};
+
+exports.downloadDatabase = async (req, res, next) => {
+  try {
+    const { format = 'sql', tables } = req.query;
+    const file = await databaseService.downloadDatabase({ format, tables });
+
+    res.setHeader('Content-Type', file.contentType);
+    res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
+    res.status(200).send(file.content);
+  } catch (error) {
+    console.error('Download database error:', error);
+    next(error instanceof AppError ? error : new AppError(error.message, 400));
+  }
+};
